@@ -1,0 +1,123 @@
+/* ============================================================
+   WE SERVICE CATALOGUE — the Shop page and cart are built from this list.
+   price: a number in rupees, or null for "Custom quote".
+   from: true shows "From ₹…".
+   ============================================================ */
+window.WE_CATEGORIES = [
+  { id: "training",   name: "Training",                 icon: "<i class=wi-cap aria-hidden=true></i>" },
+  { id: "committee",  name: "Committee Support",        icon: "<i class=wi-scale aria-hidden=true></i>" },
+  { id: "compliance", name: "Compliance & Reporting",   icon: "<i class=wi-doc aria-hidden=true></i>" },
+  { id: "packages",   name: "Annual Packages",          icon: "<i class=wi-box aria-hidden=true></i>" },
+  { id: "elearning",  name: "E-Learning Courses",       icon: "<i class=wi-laptop aria-hidden=true></i>" }
+];
+
+window.WE_CATALOG = [
+  { id: "ic-training", img: "img/st-office-meeting.jpg", cat: "training", icon: "<i class=wi-users aria-hidden=true></i>", name: "IC Member Training", more: "ic-member-training.html",
+    price: 4999, unit: "per session", badge: "Popular",
+    desc: "Capacity building for Internal Committee members.",
+    includes: ["Roles and responsibilities", "Inquiry procedure", "Documentation and records"] },
+
+  { id: "gender-sensitization", img: "img/st-seminar.jpg", cat: "training", icon: "<i class=wi-heart aria-hidden=true></i>", name: "Employee Gender Sensitization", more: "industries.html",
+    price: 3999, unit: "per session · up to 50 participants",
+    desc: "Awareness session so employees recognise and report inappropriate conduct.",
+    includes: ["What PoSH covers", "Reporting channels", "Respectful workplace behaviour"] },
+
+  { id: "complaint-training", img: "img/st-conference.jpg", cat: "training", icon: "<i class=wi-compass aria-hidden=true></i>", name: "Complaint Handling Training", more: "ic-member-training.html",
+    price: 4999, unit: "per session",
+    desc: "Fair inquiry procedures for committees and HR teams.",
+    includes: ["Fair process and natural justice", "Confidentiality", "Inquiry documentation"] },
+
+  { id: "external-member", img: "img/st-video-call.jpg", cat: "committee", icon: "<i class=wi-laptop aria-hidden=true></i>", name: "External Member — Virtual",
+    price: 11999, unit: "per year", badge: "Pan-India", more: "external-ic-member.html", plans: ["Annual", "Half-yearly", "Quarterly", "Monthly", "Per meeting"],
+    planPrices: { "Annual": [11999, "per year · paid once"], "Half-yearly": [6000, "per half-year · ₹11,999 a year"], "Quarterly": [3000, "per quarter · ₹11,999 a year"], "Monthly": [1000, "per month · ₹11,999 a year"], "Per meeting": [null, "Fee per meeting on request"] },
+    desc: "Independent External Member who joins IC meetings and inquiries online (video call).",
+    includes: ["Appointment as External Member (term agreed in writing)", "IC meetings and hearings via video call", "Annual fee – pay yearly, half-yearly, quarterly or monthly; per-meeting fee on request"] },
+
+  { id: "external-member-inperson", img: "img/st-office-team.jpg", cat: "committee", icon: "<i class=wi-shield aria-hidden=true></i>", name: "External Member — In-person", plans: ["Annual", "Half-yearly", "Quarterly", "Monthly", "Per meeting"], more: "external-ic-member.html",
+    price: 15999, unit: "per year",
+    planPrices: { "Annual": [15999, "per year · paid once"], "Half-yearly": [8000, "per half-year · ₹15,999 a year"], "Quarterly": [4000, "per quarter · ₹15,999 a year"], "Monthly": [1333, "per month · ₹15,999 a year"], "Per meeting": [null, "Fee per meeting on request"] },
+    desc: "Independent External Member who attends IC meetings and inquiries at your premises.",
+    includes: ["Appointment as External Member (term agreed in writing)", "On-site IC meetings and hearings", "Annual fee – pay yearly, half-yearly, quarterly or monthly; per-meeting fee on request", "Travel and stay, if any, confirmed in the quote"] },
+
+  { id: "inquiry-support", img: "img/st-two-women.jpg", cat: "committee", icon: "<i class=wi-doc aria-hidden=true></i>", name: "Complaint Inquiry Support", more: "corporate-enquiry.html",
+    price: null, quoteLabel: "Case-based quote",
+    desc: "Procedural assistance and documentation for IC inquiries.",
+    includes: ["Procedure guidance", "Notices and timelines", "Inquiry report support"] },
+
+  { id: "annual-report", img: "img/st-computer.jpg", cat: "compliance", icon: "<i class=wi-chart aria-hidden=true></i>", name: "Annual PoSH Report", more: "guide-report.html",
+    price: 3999, unit: "per establishment",
+    desc: "Annual report preparation and submission guidance.",
+    includes: ["Report preparation", "Submission guidance", "Record checklist"] },
+
+  { id: "policy-docs", img: "img/st-laptop-docs.jpg", cat: "compliance", icon: "<i class=wi-pen aria-hidden=true></i>", name: "Policy & IC Documentation", more: "posh-policy.html",
+    price: null, quoteLabel: "Custom quote",
+    desc: "IC constitution order, policy drafting or review, notices and minutes.",
+    includes: ["IC constitution order", "Policy drafting / review", "Notices and MoM formats"] },
+
+  { id: "audit-cert", img: "img/st-office-desks.jpg", cat: "compliance", icon: "<i class=wi-checkc aria-hidden=true></i>", name: "Audit & Training Certification", more: "posh-audit.html",
+    price: null, quoteLabel: "Contact us",
+    desc: "Gap assessment plus training completion certificates.",
+    includes: ["Compliance gap assessment", "Employee / IC training certificates", "Action plan"] },
+
+  { id: "pkg-starter", img: "img/st-woman-office.jpg", cat: "packages", icon: "<i class=wi-leaf aria-hidden=true></i>", name: "Essential PoSH Starter", more: "service-areas.html",
+    price: null, quoteLabel: "Custom quote", badge: "Limited scope",
+    desc: "For organisations that need a focused compliance foundation.",
+    includes: ["Policy review discussion", "IC constitution checklist", "Basic documentation guidance"] },
+
+  { id: "pkg-training", img: "img/st-trainer.jpg", cat: "packages", icon: "<i class=wi-target aria-hidden=true></i>", name: "Training & Awareness Package", more: "service-areas.html",
+    price: null, quoteLabel: "Custom quote", badge: "Most requested",
+    desc: "For teams that want structured training support.",
+    includes: ["IC capacity-building session", "Employee awareness session", "Training documentation guidance"] },
+
+  { id: "pkg-partner", img: "img/st-open-office.jpg", cat: "packages", icon: "<i class=wi-heart aria-hidden=true></i>", name: "Complete PoSH Partner (Annual)", more: "corporate-enquiry.html",
+    price: null, quoteLabel: "Custom quote",
+    desc: "Ongoing compliance coordination and advisory support.",
+    includes: ["IC and External Member support", "Policy and meeting documentation", "Training and annual reporting"] },
+
+  { id: "annual-management", img: "img/st-office-wide.jpg", cat: "packages", icon: "<i class=wi-building aria-hidden=true></i>", name: "Annual Compliance Management", more: "corporate-enquiry.html",
+    price: null, quoteLabel: "Custom quote",
+    desc: "End-to-end yearly support handled by WE.",
+    includes: ["Policy, notices and records", "IC coordination", "Training and reporting"] },
+
+  /* ---------- E-LEARNING (paid, per learner) — fees are suggestions: edit freely ---------- */
+  { id: "el-awareness-cert", img: "img/st-online-learner.jpg", cat: "elearning", icon: "<i class=wi-cap aria-hidden=true></i>", name: "PoSH Awareness with Certificate", more: "industries.html",
+    price: 499, unit: "per learner", badge: "Bestseller", level: "All employees · 60 min",
+    desc: "Self-paced employee course with quiz and a downloadable completion certificate.",
+    includes: ["Video lessons + case studies", "End-of-course assessment", "Completion certificate"] },
+
+  { id: "el-managers", img: "img/st-presentation.jpg", cat: "elearning", icon: "<i class=wi-brief aria-hidden=true></i>", name: "PoSH for Managers & Supervisors", more: "industries.html",
+    price: 999, unit: "per learner", level: "Managers · 90 min",
+    desc: "How managers prevent, spot and respond to inappropriate conduct in their teams.",
+    includes: ["Duties of managers", "Handling disclosures", "Certificate"] },
+
+  { id: "el-ic-cert", img: "img/st-meeting.jpg", cat: "elearning", icon: "<i class=wi-scale aria-hidden=true></i>", name: "IC Member Certification Course", more: "ic-member-training.html",
+    price: 2499, unit: "per learner", badge: "Recommended", level: "IC members · 4 hrs",
+    desc: "In-depth course for Internal Committee members on the full inquiry process.",
+    includes: ["Law, rules and timelines", "Inquiry procedure", "Assessment + certificate"] },
+
+  { id: "el-inquiry-report", img: "img/st-laptop-video.jpg", cat: "elearning", icon: "<i class=wi-pen aria-hidden=true></i>", name: "Inquiry & Report Writing", more: "ic-member-training.html",
+    price: 2999, unit: "per learner", level: "IC / HR · 3 hrs",
+    desc: "Conduct fair hearings, record evidence and write sound inquiry reports.",
+    includes: ["Hearing management", "Evidence and documentation", "Report templates"] },
+
+  { id: "el-external-member", img: "img/st-handshake.jpg", cat: "elearning", icon: "<i class=wi-shield aria-hidden=true></i>", name: "External Member Masterclass", more: "external-ic-member.html",
+    price: 4999, unit: "per learner", level: "Professionals · 5 hrs",
+    desc: "For lawyers, social workers and HR professionals preparing to serve as External Members.",
+    includes: ["Role and independence", "Complex case studies", "Certificate"] },
+
+  /* ---------- PoSH TRAIN-THE-TRAINER (TTT) — fees are suggestions: edit freely ---------- */
+  { id: "ttt-online", img: "img/st-video-laptop.jpg", cat: "elearning", icon: "<i class=wi-laptop aria-hidden=true></i>", name: "PoSH Train-the-Trainer — Self-paced Online", more: "train-the-trainer.html",
+    price: 5999, unit: "per learner · 30-day access", badge: "New", level: "Self-paced · approx. 6 hrs",
+    desc: "Computer-based TTT programme to become a PoSH awareness trainer, at your own pace.",
+    includes: ["Approx. 6 hours of self-paced video lessons, 30-day access", "Law, rules and case studies in depth", "Facilitation skills and session design", "Ready-to-use trainer deck and handouts", "Online assessment + TTT certificate", "Best for busy HR and L&D professionals"] },
+
+  { id: "ttt-live", img: "img/st-speaker.jpg", cat: "elearning", icon: "<i class=wi-mic aria-hidden=true></i>", name: "PoSH Train-the-Trainer — Virtual (Live Online)", more: "train-the-trainer.html", pickDate: true,
+    price: 4999, unit: "per participant · 2 live sessions × 3 hrs", badge: "Most popular", level: "Live virtual batch · 2 sessions",
+    desc: "Instructor-led TTT on Zoom/Google Meet with practice delivery and personal feedback. Choose a start date that suits you.",
+    includes: ["2 live sessions of 3 hours with an expert trainer", "Practice teach-back with feedback", "Trainer deck, handouts and activity kit", "Assessment + TTT certificate", "Small batches for real interaction", "Group, bulk & corporate discounts – ask us"] },
+
+  { id: "ttt-inperson", img: "img/st-training-room.jpg", cat: "training", icon: "<i class=wi-users aria-hidden=true></i>", name: "PoSH Train-the-Trainer — In-person", more: "train-the-trainer.html", pickDate: true,
+    price: 9999, unit: "per participant · full-day classroom", badge: "New", level: "In-person batch · PAN India",
+    desc: "Classroom TTT with an expert trainer – at your premises or a WE batch. Choose a date that suits you.",
+    includes: ["Full-day classroom programme with an expert trainer", "Practice teach-back with feedback", "Printed trainer kit, deck and activity material", "Assessment + TTT certificate", "Group, bulk & corporate discounts – ask us"] }
+];

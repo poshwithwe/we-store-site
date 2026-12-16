@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /analytics
+Disallow: /analytics.html
+Disallow: /checkout
+Disallow: /certificate
+
+Sitemap: https://store.poshwithwe.com/sitemap.xml

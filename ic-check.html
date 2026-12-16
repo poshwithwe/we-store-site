@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free IC Composition Check | PoSH with WE</title>
+<meta name="description" content="Check in 2 minutes whether your Internal Committee meets the PoSH Act, 2013 — including the Calcutta High Court's 2026 ruling on who can head the IC.">
+<meta property="og:title" content="Free IC Composition Check | PoSH with WE">
+<meta property="og:description" content="Is your Internal Committee legally constituted? Get an instant score and a free detailed report.">
+<link rel="icon" href="we-logo.png"/><link rel="stylesheet" href="chrome.css?v=20261216b"/><link rel="stylesheet" href="site.css?v=20261208b"/><!--seo--><link rel="canonical" href="https://store.poshwithwe.com/ic-check"/><meta property="og:type" content="website"/><meta property="og:site_name" content="WE – PoSH with WE"/><meta property="og:url" content="https://store.poshwithwe.com/ic-check"/><meta property="og:image" content="https://store.poshwithwe.com/img/og-cover.jpg"/><meta property="og:locale" content="en_IN"/><meta name="twitter:card" content="summary_large_image"/><meta name="theme-color" content="#4b1f7a"/><!--/seo-->
+<style>
+.icx{--brand:#6b2fa0;
+    --brand-dark:#45196b;
+    --accent:#9d4edd;
+    --ok:#1f8a4c; --warn:#c77700; --bad:#c62828;
+    --bg:#faf7fa; --card:#ffffff; --text:#222; --muted:#666; --line:#e6dfe6;}
+.icx *{box-sizing:border-box}
+.icx a{color:var(--brand)}
+.icx .hero{max-width:1000px;margin:auto;padding:40px 20px 24px}
+.icx .tag{display:inline-block;background:#fff3e0;color:#8a4b00;font-size:13px;font-weight:600;padding:4px 10px;border-radius:20px}
+.icx h1{font-size:clamp(26px,4vw,38px);margin:12px 0 8px;color:var(--brand-dark)}
+.icx .sub{font-size:17px;color:var(--muted);max-width:700px}
+.icx .wrap{max-width:1000px;margin:auto;padding:0 20px 40px;display:grid;grid-template-columns:1fr;gap:20px}
+.icx .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px}
+.icx .card h2{margin-top:0;font-size:20px;color:var(--brand-dark)}
+.icx .ruling ol{padding-left:20px;margin:8px 0}
+.icx .ruling li{margin-bottom:6px}
+.icx .q{padding:16px 0;border-top:1px solid var(--line)}
+.icx .q:first-of-type{border-top:none}
+.icx .q label.title{display:block;font-weight:600;margin-bottom:6px}
+.icx .q .hint{font-size:13px;color:var(--muted);margin:0 0 8px}
+.icx .opts{display:flex;flex-direction:column;gap:6px}
+.icx .opts label{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:15px}
+.icx .opts label:hover{border-color:var(--brand)}
+.icx .opts input{margin-top:4px}
+.icx .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.icx input[type=text],.icx input[type=email],.icx input[type=tel],.icx input[type=number],.icx input[type=date],.icx select{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;font-size:15px;font-family:inherit}
+.icx .field label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.icx .btn{display:inline-block;background:var(--brand);color:#fff;border:none;padding:13px 22px;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer;text-decoration:none}
+.icx .btn:hover{background:var(--brand-dark)}
+.icx .btn.alt{background:#25d366}
+.icx .btn.ghost{background:#fff;color:var(--brand);border:2px solid var(--brand)}
+.icx .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.icx #result{display:none}
+.icx .score{font-size:40px;font-weight:800;color:var(--brand-dark);margin:0}
+.icx .bar{height:12px;background:#eee;border-radius:6px;overflow:hidden;margin:8px 0 18px}
+.icx .bar span{display:block;height:100%;background:var(--ok);width:0;transition:width .6s}
+.icx .item{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.icx .item .ic{font-size:20px;line-height:1.2}
+.icx .item b{display:block}
+.icx .item small{color:var(--muted)}
+.icx .ok b{color:var(--ok)}
+.icx .warn b{color:var(--warn)}
+.icx .bad b{color:var(--bad)}
+.icx .err{color:var(--bad);font-size:14px;margin-top:8px;display:none}
+.icx .note{font-size:13px;color:var(--muted)}
+@media(min-width:860px){.icx .wrap{grid-template-columns:2fr 1fr}
+.icx .side{position:sticky;top:20px;align-self:start}}
+
+.icx{color:var(--text);line-height:1.55;font-family:Inter,'DM Sans',Arial,sans-serif;--text:#1d1430;--muted:#6b6280;--line:#ece4f3}
+.icx .hero{background:none;padding:40px 20px 24px}
+.icx .hero h1{font-family:'Playfair Display',Georgia,serif}
+.icx .tag{background:#f1e6fd;color:var(--brand-dark)}
+.icx .note{border-left:0;padding:0;background:none;border-radius:0;color:var(--muted)}
+.icx .card{border-radius:18px;box-shadow:0 14px 40px #2a0f450b}
+.icx .btn{border-radius:999px;background:linear-gradient(120deg,var(--brand-dark),var(--brand));box-shadow:none}
+.icx .btn:hover{background:var(--brand-dark)}
+.icx .btn.alt{background:#25d366}
+.icx .btn.ghost{background:#fff;color:var(--brand);border:2px solid var(--brand)}
+.icx .opts label:has(input:checked){border-color:var(--brand);background:#f6effd}
+.icx .opts input{accent-color:var(--brand)}
+.icx .side{top:96px}
+.icx input:focus,.icx select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.icx .ruling{border-top:4px solid var(--accent)}
+.icx .ic-legal{max-width:1000px;margin:0 auto;padding:0 20px 30px;text-align:center;font-size:13px;color:var(--muted)}
+@media(max-width:640px){.icx .hero{padding:26px 16px 16px}.icx .wrap{padding:0 12px 30px}.icx .card{padding:18px}.icx .actions .btn{flex:1 1 100%;text-align:center}.icx .score{font-size:32px}.icx .row{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body><div class="wx-topbar"><div class="wx-in"><div class="wx-contact"><a href="mailto:info@poshwithwe.com"><i class=wi-mail aria-hidden=true></i> info@poshwithwe.com</a><a href="https://wa.me/918146405471" target="_blank" rel="noopener"><i class=wi-phone aria-hidden=true></i> +91 81464 05471</a><a href="https://www.poshwithwe.com" target="_blank" rel="noopener"><i class=wi-globe aria-hidden=true></i> Main website</a></div><div><a class="wx-freepill" href="learn.html?course=awareness"><i class=wi-cap aria-hidden=true></i> FREE PoSH course + certificate →</a> &nbsp;·&nbsp; <a href="student.html"><i class=wi-user aria-hidden=true></i> Student login</a> &nbsp;·&nbsp; <a href="pay.html"><i class=wi-card aria-hidden=true></i> Pay online</a></div></div></div>
+<header class="wx-header"><div class="wx-in"><a class="wx-brand" href="index.html" aria-label="WE home"><img alt="WE – Women Empowerment at Workplace" src="we-logo.png" width="64" height="64"/></a><nav class="wx-nav" aria-label="Main navigation"><a href="index.html">Home</a><div class="wx-drop wx-svc"><button class="wx-dropbtn wx-svcbtn" type="button" aria-haspopup="true" aria-expanded="false">Services <i aria-hidden="true">▾</i></button><div class="wx-dropmenu wx-mega"><div class="mg-col mg-buy"><div class="mg-h">Services &amp; packages · buy online</div><a href="store.html"><span><i class=wi-bag aria-hidden=true></i></span><b>All services & prices</b><small>Add to cart · 21 services</small></a><a href="store.html?cat=training"><span><i class=wi-cap aria-hidden=true></i></span><b>Training</b><small>IC, awareness, TTT in-person</small></a><a href="store.html?cat=committee"><span><i class=wi-scale aria-hidden=true></i></span><b>Committee support</b><small>External Member, inquiries</small></a><a href="store.html?cat=compliance"><span><i class=wi-doc aria-hidden=true></i></span><b>Compliance & reporting</b><small>Annual report, policy, audit</small></a><a href="store.html?cat=packages"><span><i class=wi-box aria-hidden=true></i></span><b>Annual packages</b><small>Year-round compliance</small></a><a href="store.html?cat=elearning"><span><i class=wi-laptop aria-hidden=true></i></span><b>E-learning courses</b><small>Certificates, TTT virtual</small></a><a href="packages.html"><span><i class=wi-layers aria-hidden=true></i></span><b>Company packages</b><small>4 plans · compare side-by-side</small></a><a href="corporate-enquiry.html"><span><i class=wi-building aria-hidden=true></i></span><b>Corporate enquiry</b><small>Consultation or quotation</small></a></div></div></div><a href="/posh-training-demo/" class="wx-corp">Corporate E-Learning</a><a href="connect.html">Connect</a><a href="resources.html">Resources</a><div class="wx-drop"><button class="wx-free wx-dropbtn" type="button" aria-haspopup="true" aria-expanded="false" aria-current="page">FREE <i aria-hidden="true">▾</i></button><div class="wx-dropmenu"><a href="elearning.html#free"><span><i class=wi-cap aria-hidden=true></i></span><b>Free PoSH course + certificate</b><small>2 short courses · certificate</small></a><a href="/posh-training-demo/#demo"><span><i class=wi-building aria-hidden=true></i></span><b>FREE Corporate Demo</b><small>Employee e-learning demo</small></a><a href="assessment.html"><span><i class=wi-checkc aria-hidden=true></i></span><b>Free PoSH Check</b><small>30-point compliance score</small></a><a href="ic-check.html" aria-current="page"><span><i class=wi-scale aria-hidden=true></i></span><b>Free IC Composition Check</b><small>Is your IC legally valid?</small></a><a href="eligibility.html"><span><i class=wi-compass aria-hidden=true></i></span><b>PoSH applicability check</b><small>Does the Act apply to you?</small></a><a href="consultation.html"><span><i class=wi-phone aria-hidden=true></i></span><b>Free consultation</b><small>Talk to a PoSH expert</small></a><a href="resources.html"><span><i class=wi-book aria-hidden=true></i></span><b>Free guides & templates</b><small>IC, complaints, annual report</small></a><a href="student.html"><span><i class=wi-user aria-hidden=true></i></span><b>Student login</b><small>Your courses & certificates</small></a><a href="certificate.html"><span><i class=wi-search aria-hidden=true></i></span><b>Verify a certificate</b><small>Check a WE certificate ID</small></a></div></div><a class="wx-navlogin" href="https://portal.poshwithwe.com/">Client Login →</a></nav><div class="wx-actions"><a class="wx-login" href="https://portal.poshwithwe.com/" aria-label="Client Login"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span>Client Login</span></a><a class="wx-cta" href="https://portal.poshwithwe.com/register.html"><i><i class=wi-star aria-hidden=true></i></i> Register Your Company</a><a class="wx-cart" href="checkout.html" aria-label="Cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3h2.6l2.4 12.2a1.6 1.6 0 0 0 1.6 1.3h8.7a1.6 1.6 0 0 0 1.6-1.2L21.5 7H6"/></svg><span class="wx-cart-count" data-n="0">0</span></a><button class="wx-burger" type="button" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></div></header>
+<div class="icx">
+<section class="hero">
+  <span class="tag"><i class=wi-scale aria-hidden=true></i> Updated for Calcutta HC ruling, Nov 2026</span>
+  <h1>Free IC Composition Check</h1>
+  <p class="sub">Is your Internal Committee legally constituted under the PoSH Act, 2013? Answer 12 quick questions, get an instant score, and request a free detailed report from our team.</p>
+</section>
+
+<div class="wrap">
+  <main>
+    <form id="icForm" class="card" novalidate>
+      <h2>1. About your organisation</h2>
+      <div class="row">
+        <div class="field"><label for="name">Your name *</label><input type="text" id="name" required></div>
+        <div class="field"><label for="company">Company name *</label><input type="text" id="company" required></div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <div class="field"><label for="email">Work email *</label><input type="email" id="email" required></div>
+        <div class="field"><label for="phone">Phone / WhatsApp</label><input type="tel" id="phone"></div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <div class="field"><label for="employees">Total employees</label><input type="number" id="employees" min="1"></div>
+        <div class="field"><label for="offices">Number of offices / branches</label><input type="number" id="offices" min="1"></div>
+      </div>
+
+      <h2 style="margin-top:28px">2. Your Internal Committee</h2>
+
+      <div class="q" data-key="ic_exists">
+        <label class="title">Is there an IC at every office or branch with 10 or more employees?</label>
+        <p class="hint">Section 4(1)</p>
+        <div class="opts">
+          <label><input type="radio" name="ic_exists" value="ok"> Yes, at every such office</label>
+          <label><input type="radio" name="ic_exists" value="warn"> Only at the head office</label>
+          <label><input type="radio" name="ic_exists" value="bad"> No IC yet</label>
+          <label><input type="radio" name="ic_exists" value="unsure"> Not sure</label>
+        </div>
+      </div>
+
+      <div class="q" data-key="order">
+        <label class="title">Was the IC set up by a written order from the employer?</label>
+        <div class="opts">
+          <label><input type="radio" name="order" value="ok"> Yes, signed order on record</label>
+          <label><input type="radio" name="order" value="bad"> No written order</label>
+          <label><input type="radio" name="order" value="unsure"> Not sure</label>
+        </div>
+      </div>
+
+      <div class="q" data-key="po">
+        <label class="title">Who is the Presiding Officer?</label>
+        <p class="hint">Section 4(2)(a) and its provisos, read with the Calcutta High Court ruling in Kajal Choubey v. State of West Bengal (2026)</p>
+        <div class="opts">
+          <label><input type="radio" name="po" value="ok"> A senior woman employee of this office</label>
+          <label><input type="radio" name="po" value="ok2"> A senior woman from another office or unit of the same employer</label>
+          <label><input type="radio" name="po" value="warn"> A man, because no senior woman was available, and the reason is recorded in writing</label>
+          <label><input type="radio" name="po" value="bad"> A man, and no reason is recorded</label>
+          <label><input type="radio" name="po" value="unsure"> Not sure / no Presiding Officer</label>
+        </div>
+      </div>
+
+      <div class="q" data-key="internal">
+        <label class="title">How many members are employees (other than the Presiding Officer)?</label>
+        <p class="hint">Section 4(2)(b): at least 2, committed to the cause of women or with social work or legal experience</p>
+        <div class="opts">
+          <label><input type="radio" name="internal" value="ok"> 2 or more</label>
+          <label><input type="radio" name="internal" value="bad"> 0 or 1</label>
+          <label><input type="radio" name="internal" value="unsure"> Not sure</label>
+        </div>
+      </div>
+
+      <div class="q" data-key="external">
+        <label class="title">Is there an external member?</label>
+        <p class="hint">Section 4(2)(c): from an NGO or association committed to the cause of women, or a person familiar with sexual harassment issues</p>
+        <div class="opts">
+          <label><input type="radio" name="external" value="ok"> Yes, from an NGO or with legal / PoSH background, not an employee</label>
+          <label><input type="radio" name="external" value="warn"> Yes, but they are a friend, vendor or ex-employee with possible conflict of interest</label>
+          <label><input type="radio" name="external" value="bad"> No external member</label>
+          <label><input type="radio" name="external" value="unsure"> Not sure</label>
+        </div>
+      </div>
+
+      <div class="q" data-key="women">
+        <label class="title">Members and gender balance</label>
+        <p class="hint">At least half of all IC members (including the Presiding Officer and external member) must be women</p>
+        <div class="row">
+          <div class="field"><label for="total">Total IC members</label><input type="number" id="total" min="0"></div>
+          <div class="field"><label for="womenCount">Of these, women</label><input type="number" id="womenCount" min="0"></div>
+        </div>
+      </div>
+
+      <div class="q" data-key="tenure">
+        <label class="title">When was the IC set up or last reconstituted?</label>
+        <p class="hint">Section 4(3): members can hold office for up to 3 years</p>
+        <div class="field" style="max-width:240px"><input type="date" id="constDate"></div>
+      </div>
+
+      <div class="q" data-key="display">
+        <label class="title">Are IC members' names and contact details displayed at the workplace?</label>
+        <p class="hint">Section 19(b)</p>
+        <div class="opts">
+          <label><input type="radio" name="display" value="ok"> Yes, on notice boards and intranet</label>
+          <label><input type="radio" name="display" value="bad"> No</label>
+          <label><input type="radio" name="display" value="unsure"> Not sure</label>
+        </div>
+      </div>
+
+      <div class="q" data-key="training">
+        <label class="title">Have IC members been trained in the last 12 months?</label>
+        <div class="opts">
+          <label><input type="radio" name="training" value="ok"> Yes</label>
+          <label><input type="radio" name="training" value="bad"> No</label>
+          <label><input type="radio" name="training" value="unsure"> Not sure</label>
+        </div>
+      </div>
+
+      <div class="q" data-key="timeline">
+        <label class="title">Are inquiries usually finished within 90 days?</label>
+        <p class="hint">Section 11(4). The Calcutta HC held this limit is directory, so crossing it does not cancel the inquiry by itself. Still, aim to finish on time.</p>
+        <div class="opts">
+          <label><input type="radio" name="timeline" value="ok"> Yes</label>
+          <label><input type="radio" name="timeline" value="warn"> Sometimes we go over 90 days</label>
+          <label><input type="radio" name="timeline" value="na"> No complaints so far</label>
+        </div>
+      </div>
+
+      <div class="q" data-key="penalty">
+        <label class="title">After an inquiry, who decides the penalty?</label>
+        <p class="hint">Section 13: the IC recommends; the employer decides and acts within 60 days</p>
+        <div class="opts">
+          <label><input type="radio" name="penalty" value="ok"> The IC recommends, management takes the final decision</label>
+          <label><input type="radio" name="penalty" value="bad"> The IC itself imposes the penalty</label>
+          <label><input type="radio" name="penalty" value="unsure"> Not sure / no complaints yet</label>
+        </div>
+      </div>
+
+      <div class="q" data-key="annual">
+        <label class="title">Is the IC's annual report filed with the District Officer?</label>
+        <p class="hint">Sections 21 and 22</p>
+        <div class="opts">
+          <label><input type="radio" name="annual" value="ok"> Yes, every year</label>
+          <label><input type="radio" name="annual" value="bad"> No</label>
+          <label><input type="radio" name="annual" value="unsure"> Not sure</label>
+        </div>
+      </div>
+
+      <p class="err" id="err">Please fill in your name, company and a valid email.</p>
+      <div class="actions"><button type="submit" class="btn">Check my IC →</button></div>
+      <p class="note">Your answers stay in your browser until you choose to send them to us.</p>
+    </form>
+
+    <section id="result" class="card" aria-live="polite">
+      <h2>Your IC composition score</h2>
+      <p class="score" id="scoreText"></p>
+      <div class="bar"><span id="scoreBar"></span></div>
+      <div id="items"></div>
+      <div class="card" style="margin-top:18px;background:#fff8ec;border-color:#f3d9a8">
+        <b>Get your free detailed report</b>
+        <p style="margin:6px 0 0">Send your answers to our team. We'll review them and reply with a written report and the steps to fix any gaps.</p>
+        <div class="actions">
+          <a class="btn alt" id="waBtn" target="_blank" rel="noopener">Send on WhatsApp</a>
+          <a class="btn ghost" id="mailBtn">Send by email</a>
+          <a class="btn ghost" href="consultation.html">Book a free consultation</a>
+        </div>
+      </div>
+      <p class="note" style="margin-top:14px">Non-compliance can attract a fine of up to ₹50,000, with higher penalties or cancellation of the business licence for repeat violations (Section 26).</p>
+    </section>
+  </main>
+
+  <aside class="side">
+    <div class="card ruling">
+      <h2>Can a man head the IC?</h2>
+      <p>In <b>Kajal Choubey v. State of West Bengal</b> (WPA 27187 of 2026), the Calcutta High Court held:</p>
+      <ol>
+        <li>When no senior woman officer was available, an IC headed by a male officer was upheld under the second proviso to Section 4(2)(a).</li>
+        <li>The 90-day limit in Section 11(4) is directory, not mandatory.</li>
+        <li>The IC recommends; the employer decides the penalty.</li>
+        <li>An employee who took part in the whole inquiry cannot object later to how the IC was formed.</li>
+      </ol>
+      <p><b>Our advice:</b> choose a senior woman as Presiding Officer wherever possible, record in writing why if none is available, and still aim to finish within 90 days.</p>
+      <p class="note">Source: <a href="https://www.livelaw.in" target="_blank" rel="noopener">LiveLaw</a>, 25 Nov 2026.</p>
+    </div>
+    <div class="card" style="margin-top:20px">
+      <h2>Need an external member?</h2>
+      <p>Our certified external members join your IC virtually or in person.</p>
+      <a class="btn" href="store.html">View services</a>
+    </div>
+  </aside>
+</div>
+
+<p class="ic-legal">General information, not legal advice. © PoSH with WE · <a href="mailto:info@poshwithwe.com">info@poshwithwe.com</a> · +91 81464 05471</p>
+</div>
+<footer class="wx-footer"><div class="wx-in"><div class="wx-cols">
+<div><p><img src="we-logo.png" alt="WE" width="72" height="72" style="background:#fff;border-radius:50%;padding:4px"/></p><p>Women Empowerment at Workplace — Practical PoSH training, Internal Committee support and compliance guidance for organisations across India.</p></div>
+<div><h4>Services</h4><ul><li><a href="store.html">All services</a></li><li><a href="external-ic-member.html">External IC Member</a></li><li><a href="posh-audit.html">PoSH Audit</a></li><li><a href="posh-policy.html">PoSH Policy</a></li><li><a href="ic-member-training.html">IC Member Training</a></li><li><a href="train-the-trainer.html">Train-the-Trainer</a></li><li><a href="industries.html">Industries</a></li><li><a href="service-areas.html">Onsite &amp; virtual · PAN India</a></li><li><a href="corporate-enquiry.html">Corporate enquiry</a></li><li><a href="elearning.html">PoSH e-learning</a></li><li><a href="packages.html">Company packages</a></li><li><a href="assessment.html">Free PoSH check</a></li><li><a href="checkout.html">Cart &amp; checkout</a></li><li><a href="pay.html">Pay online</a></li></ul></div>
+<div><h4>Get involved</h4><ul><li><a href="https://portal.poshwithwe.com/register.html">Register your company</a></li><li><a href="https://portal.poshwithwe.com/">Client login</a></li><li><a href="connect.html#register">Post a requirement</a></li><li><a href="requirements.html">Requirement board</a></li><li><a href="connect.html#partner">Partner with us</a></li><li><a href="connect.html#work">Work with WE</a></li></ul></div>
+<div><h4>Help</h4><ul><li><a href="consultation.html">Free consultation</a></li><li><a href="eligibility.html">PoSH applicability check</a></li><li><a href="resources.html">Guides &amp; courses</a></li><li><a href="mailto:info@poshwithwe.com">info@poshwithwe.com</a></li><li><a href="https://wa.me/918146405471" target="_blank" rel="noopener">WhatsApp +91 81464 05471</a></li></ul></div>
+</div><div class="wx-legal"><span>© WE · Women Empowerment at Workplace</span><span class="wx-visitors" id="wxVisitors" hidden></span><span>Educational information only; not legal advice. Please don't share confidential complaint details through website forms.</span></div></div></footer><nav class="wx-mnav" aria-label="Quick navigation"><a href="index.html"><span>⌂</span>Home</a><a href="store.html"><span><i class=wi-bag aria-hidden=true></i></span>Shop</a><a href="https://portal.poshwithwe.com/register.html"><span><i class=wi-star aria-hidden=true></i></span>Register</a><a href="elearning.html"><span><i class=wi-cap aria-hidden=true></i></span>Learn</a><a href="checkout.html"><span><i class=wi-cart aria-hidden=true></i></span>Cart</a></nav><a class="wx-float wx-wa" href="https://wa.me/918146405471?text=Hi%20WE%2C%20I%20have%20a%20PoSH%20question." target="_blank" rel="noopener" aria-label="Chat with WE on WhatsApp"><svg viewBox="0 0 32 32" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.4.7 4.7 1.9 6.7L3 29l6.9-2.2c1.9 1 4 1.6 6.1 1.6 7 0 12.7-5.6 12.7-12.6S23 3 16 3zm0 23.1c-1.9 0-3.8-.5-5.4-1.5l-.4-.2-4.1 1.3 1.3-4-.3-.4c-1.1-1.7-1.7-3.6-1.7-5.6C5.4 9.8 10.2 5.1 16 5.1s10.6 4.7 10.6 10.5S21.8 26.1 16 26.1zm5.8-7.8c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1c-.3-.2-1.3-.5-2.5-1.5-.9-.8-1.5-1.8-1.7-2.1s0-.5.1-.6l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.6 5.8 5 .8.4 1.4.6 1.9.7.8.3 1.6.2 2.2.1.7-.1 1.9-.8 2.2-1.5.3-.8.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg> Chat with WE</a><div class="wx-backdrop" id="wxPopup" hidden><div class="wx-modal" role="dialog" aria-modal="true" aria-labelledby="wxPopTitle"><button class="wx-close" type="button" aria-label="Close">×</button><span class="eyebrow">WE · LET'S CONNECT</span><h2 id="wxPopTitle">Free 30-minute PoSH consultation</h2><p>Talk to WE about training, Internal Committee support or an annual compliance plan.</p><div class="btns"><a class="btn" href="consultation.html">Book a slot</a><a class="btn ghost" href="https://portal.poshwithwe.com/register.html">Register your company</a></div><p class="small" style="margin-top:14px">We won't ask for confidential complaint details here.</p></div></div><script src="config.js?v=20261211c"></script><script src="catalog.js?v=20261216a"></script><script src="site.js?v=20261216a"></script>
+<script>
+(function(){
+  const WA_NUMBER = "918146405471";
+  const EMAIL = "info@poshwithwe.com";
+  const params = new URLSearchParams(location.search);
+  const source = [params.get("utm_source"), params.get("utm_campaign")].filter(Boolean).join(" / ") || "website";
+
+  const labels = {
+    ic_exists:"IC at every office with 10+ employees",
+    order:"Written constitution order",
+    po:"Presiding Officer",
+    internal:"At least 2 employee members",
+    external:"External member",
+    women:"At least half the members are women",
+    tenure:"Tenure within 3 years",
+    display:"IC details displayed",
+    training:"IC members trained",
+    timeline:"Inquiries within 90 days",
+    penalty:"Employer decides the penalty",
+    annual:"Annual report filed"
+  };
+
+  const advice = {
+    ic_exists:{warn:"Every office or branch with 10+ employees needs its own IC.",bad:"An IC is mandatory for workplaces with 10+ employees.",unsure:"Check whether each office with 10+ employees has an IC."},
+    order:{bad:"Issue a signed order naming each member and their role.",unsure:"Find or issue the written order setting up the IC."},
+    po:{ok2:"Allowed under the first proviso to Section 4(2)(a).",warn:"Upheld by the Calcutta HC when no senior woman was available. Keep the written reason on record and appoint a senior woman when possible.",bad:"Record in writing why no senior woman was available, or appoint a senior woman as Presiding Officer.",unsure:"A Presiding Officer is mandatory. A senior woman employee is the safest choice."},
+    internal:{bad:"Add employee members so there are at least 2.",unsure:"Confirm there are at least 2 employee members."},
+    external:{warn:"A conflict of interest can make the IC's findings open to challenge. Consider an independent external member.",bad:"An external member is mandatory. We can provide one.",unsure:"Confirm you have an independent external member."},
+    women:{bad:"Add women members so at least half the IC are women.",unsure:"Enter your member numbers to check this."},
+    tenure:{bad:"The 3-year term has passed. Reconstitute the IC.",unsure:"Enter the date the IC was set up to check this."},
+    display:{bad:"Display IC names and contact details on notice boards and the intranet.",unsure:"Check that IC details are displayed for employees."},
+    training:{bad:"Train IC members so inquiries are run correctly.",unsure:"Check when IC members were last trained."},
+    timeline:{warn:"Delay alone won't cancel an inquiry (Calcutta HC), but aim to finish within 90 days."},
+    penalty:{bad:"The IC can only recommend. Management must take the final decision within 60 days.",unsure:"Make sure the IC recommends and management decides the penalty."},
+    annual:{bad:"File the IC annual report with the District Officer every year.",unsure:"Check whether the annual report has been filed."}
+  };
+
+  function radio(name){const el=document.querySelector('input[name="'+name+'"]:checked');return el?el.value:"unsure";}
+
+  function evaluate(){
+    const r = {};
+    ["ic_exists","order","po","internal","external","display","training","timeline","penalty","annual"].forEach(k=>r[k]=radio(k));
+    if(r.timeline==="unsure") r.timeline="na";
+    const total=parseInt(document.getElementById("total").value,10);
+    const women=parseInt(document.getElementById("womenCount").value,10);
+    r.women = (isNaN(total)||isNaN(women)||total<=0) ? "unsure" : (women*2>=total ? "ok" : "bad");
+    const d=document.getElementById("constDate").value;
+    if(!d) r.tenure="unsure";
+    else{const years=(Date.now()-new Date(d).getTime())/(365.25*864e5);r.tenure=years<=3?"ok":"bad";}
+    return r;
+  }
+
+  const icon={ok:"✓",ok2:"✓",warn:"!",bad:"✗",unsure:"?",na:"–"};
+  const iconH={ok:"<i class=wi-checkc aria-hidden=true></i>",ok2:"<i class=wi-checkc aria-hidden=true></i>",warn:"<i class=wi-warn aria-hidden=true></i>",bad:"<i class=wi-xc aria-hidden=true></i>",unsure:"<i class=wi-help aria-hidden=true></i>",na:"<i class=wi-minus aria-hidden=true></i>"};
+  const word={ok:"Meets requirement",ok2:"Meets requirement",warn:"Needs attention",bad:"Gap found",unsure:"Needs checking",na:"Not applicable"};
+
+  document.getElementById("icForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    const name=document.getElementById("name").value.trim();
+    const company=document.getElementById("company").value.trim();
+    const email=document.getElementById("email").value.trim();
+    const err=document.getElementById("err");
+    if(!name||!company||!/^\S+@\S+\.\S+$/.test(email)){err.style.display="block";return;}
+    err.style.display="none";
+
+    const r=evaluate();
+    const keys=Object.keys(labels);
+    let applicable=0, met=0;
+    const box=document.getElementById("items"); box.innerHTML="";
+    const lines=[];
+    keys.forEach(k=>{
+      const v=r[k];
+      if(v!=="na"){applicable++; if(v==="ok"||v==="ok2") met++; else if(v==="warn") met+=0.5;}
+      const cls=(v==="ok"||v==="ok2")?"ok":(v==="warn"?"warn":(v==="na"?"":"bad"));
+      const tip=(advice[k]&&advice[k][v])||"";
+      const div=document.createElement("div");
+      div.className="item "+cls;
+      div.innerHTML='<span class="ic">'+iconH[v]+'</span><div><b>'+labels[k]+' — '+word[v]+'</b>'+(tip?'<small>'+tip+'</small>':'')+'</div>';
+      box.appendChild(div);
+      lines.push(icon[v]+" "+labels[k]+": "+word[v]);
+    });
+    const pct=Math.round(met/applicable*100);
+    document.getElementById("scoreText").textContent=met+" / "+applicable+" ("+pct+"%)";
+    const bar=document.getElementById("scoreBar");
+    bar.style.background=pct>=85?"var(--ok)":(pct>=60?"var(--warn)":"var(--bad)");
+    setTimeout(()=>bar.style.width=pct+"%",50);
+
+    const msg="Hi WE team, please send my free IC composition report.\n\n"+
+      "Name: "+name+"\nCompany: "+company+"\nEmail: "+email+
+      "\nPhone: "+(document.getElementById("phone").value||"-")+
+      "\nEmployees: "+(document.getElementById("employees").value||"-")+
+      "\nOffices: "+(document.getElementById("offices").value||"-")+
+      "\nSource: "+source+
+      "\n\nScore: "+met+"/"+applicable+" ("+pct+"%)\n"+lines.join("\n");
+    document.getElementById("waBtn").href="https://wa.me/"+WA_NUMBER+"?text="+encodeURIComponent(msg);
+    document.getElementById("mailBtn").href="mailto:"+EMAIL+"?subject="+encodeURIComponent("Free IC composition check – "+company)+"&body="+encodeURIComponent(msg);
+
+    const res=document.getElementById("result");
+    res.style.display="block";
+    res.scrollIntoView({behavior:"smooth"});
+  });
+})();
+</script>
+</body>
+</html>
