@@ -49,6 +49,16 @@ window.WE_CATALOG = [
     desc: "Annual report preparation and submission guidance.",
     includes: ["Report preparation", "Submission guidance", "Record checklist"] },
 
+  { id: "annual-checklist", img: "img/st-laptop-docs.jpg", cat: "compliance", icon: "<i class=wi-clip aria-hidden=true></i>", name: "PoSH Annual Report Checklist 2026 – Free", more: "posh-annual-report-format.html",
+    price: 0, unit: "Word file · free download", badge: "Free", download: "downloads/WE-PoSH-Annual-Report-Checklist-2026.docx",
+    desc: "Step-by-step checklist to prepare, approve and submit your Internal Committee's annual report for 1 Jan – 31 Dec 2026.",
+    includes: ["Records to collect and figures to reconcile", "Rule 14 contents, tick by tick", "Approval, signing and submission steps", "Section 22 / Board's report reminder"] },
+
+  { id: "annual-format", img: "img/st-office-desks.jpg", cat: "compliance", icon: "<i class=wi-doc aria-hidden=true></i>", name: "PoSH Annual Report Format – State & District-wise", more: "posh-annual-report-format.html",
+    price: 199, unit: "per format · Word file", badge: "New", plans: ["Andaman and Nicobar Islands", "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chandigarh", "Chhattisgarh", "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jammu and Kashmir", "Jharkhand", "Karnataka", "Kerala", "Ladakh", "Lakshadweep", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Puducherry", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal"], planLabel: "State / UT", askDistrict: true,
+    desc: "Ready-to-fill Word format for your State and District, with a cover letter to your District Officer. Emailed after payment.",
+    includes: ["Rule 14 annual report, ready to fill", "Cover letter addressed to your District Officer", "Notes from your State / District notices, where published", "Nil-report wording included"] },
+
   { id: "policy-docs", img: "img/st-laptop-docs.jpg", cat: "compliance", icon: "<i class=wi-pen aria-hidden=true></i>", name: "Policy & IC Documentation", more: "posh-policy.html",
     price: null, quoteLabel: "Custom quote",
     desc: "IC constitution order, policy drafting or review, notices and minutes.",

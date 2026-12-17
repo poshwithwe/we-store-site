@@ -126,7 +126,7 @@
   var Cart = {
     read: function () { try { var c = JSON.parse(store.get("we_cart") || "[]"); return Array.isArray(c) ? c.filter(function (l) { return byId[l.id]; }) : []; } catch (e) { return []; } },
     write: function (c) { store.set("we_cart", JSON.stringify(c)); Cart.badge(); document.dispatchEvent(new Event("cartchange")); },
-    add: function (id, plan, date) { var c = Cart.read(), l = c.find(function (x) { return x.id === id; }); if (l) { l.qty++; if (plan) l.plan = plan; if (date) l.date = date; } else c.push({ id: id, qty: 1, plan: plan || "", date: date || "" }); Cart.write(c); },
+    add: function (id, plan, date, district) { var c = Cart.read(), l = c.find(function (x) { return x.id === id; }); if (l) { l.qty++; if (plan) l.plan = plan; if (date) l.date = date; if (district) l.district = district; } else c.push({ id: id, qty: 1, plan: plan || "", district: district || "", date: date || "" }); Cart.write(c); },
     qty: function (id, d) { var c = Cart.read(); c.forEach(function (l) { if (l.id === id) l.qty = Math.max(1, Math.min(50, l.qty + d)); }); Cart.write(c); },
     remove: function (id) { Cart.write(Cart.read().filter(function (l) { return l.id !== id; })); },
     clear: function () { Cart.write([]); },
@@ -145,6 +145,7 @@
   window.WE_PLAN_PRICE = planPrice;
   function onPage(u) { var here = location.pathname.replace(/\.html$/, "").replace(/\/$/, ""); return here.split("/").pop() === u.replace(/\.html$/, ""); }
   function minDate() { var d = new Date(Date.now() + 2 * 864e5); return d.toISOString().slice(0, 10); }
+  function cartDistrict(id) { var l = Cart.read().find(function (x) { return x.id === id; }); return (l && l.district) || ""; }
   function cartDate(id) { var l = Cart.read().find(function (x) { return x.id === id; }); return (l && l.date) || ""; }
   function niceDate(d) { try { return new Date(d + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }); } catch (e) { return d; } }
   function priceHTML(p, plan) {
@@ -158,11 +159,20 @@
       (p.img ? '<div class="pimg"><img src="' + esc(p.img) + '" alt="" loading="lazy"/>' + (p.badge ? '<span class="pill gold">' + esc(p.badge) + '</span>' : "") + '<div class="emoji" aria-hidden="true">' + p.icon + '</div></div>'
              : '<div class="top"><div class="emoji" aria-hidden="true">' + p.icon + '</div>' + (p.badge ? '<span class="pill gold">' + esc(p.badge) + '</span>' : "") + '</div>') +
       '<div class="body"><h3>' + esc(p.name) + '</h3><p>' + esc(p.desc) + '</p><ul>' + p.includes.map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") + '</ul>' +
-      (p.plans ? '<label class="plan-pick"><span>Payment plan</span><select data-plan-for="' + esc(p.id) + '">' + p.plans.map(function (o) { return "<option>" + esc(o) + "</option>"; }).join("") + '</select></label>' : "") +
+      (p.plans ? '<label class="plan-pick"><span>' + esc(p.planLabel || "Payment plan") + '</span><select data-plan-for="' + esc(p.id) + '">' + p.plans.map(function (o) { return "<option>" + esc(o) + "</option>"; }).join("") + '</select></label>' : "") +
+      (p.askDistrict ? '<label class="plan-pick"><span>District</span><input type="text" maxlength="60" data-district-for="' + esc(p.id) + '" placeholder="e.g. Ludhiana" value="' + esc(cartDistrict(p.id)) + '"><small>We address the format to your District Officer</small></label>' : "") +
       (p.pickDate ? '<label class="plan-pick"><span>Preferred date</span><input type="date" data-date-for="' + esc(p.id) + '" min="' + minDate() + '" value="' + esc(cartDate(p.id)) + '"><small>Choose what suits you – WE confirms the batch</small></label>' : "") +
       (p.more && noMore !== true && !onPage(p.more) ? '<a class="more-link" href="' + esc(p.more) + '">Know more before you buy <i class=wi-ext aria-hidden=true></i></a>' : "") + '</div>' +
-      '<div class="foot"><span class="pp" data-price-for="' + esc(p.id) + '">' + priceHTML(p, p.plans ? p.plans[0] : "") + '</span><button class="btn sm' + (Cart.has(p.id) ? " added" : "") + '" data-add="' + esc(p.id) + '">' + btnLabel(p, p.plans ? p.plans[0] : "") + '</button></div></article>';
+      '<div class="foot">' + (p.download
+        ? '<span class="pp"><b>Free</b><small>' + esc(p.unit || "") + '</small></span><a class="btn sm" href="' + esc(p.download) + '" download data-free-dl="' + esc(p.id) + '">Download free</a>'
+        : '<span class="pp" data-price-for="' + esc(p.id) + '">' + priceHTML(p, p.plans ? p.plans[0] : "") + '</span><button class="btn sm' + (Cart.has(p.id) ? " added" : "") + '" data-add="' + esc(p.id) + '">' + btnLabel(p, p.plans ? p.plans[0] : "") + '</button>') + '</div></article>';
   }
+  document.addEventListener("input", function (e) {
+    var di = e.target.closest("[data-district-for]"); if (!di) return;
+    var id = di.getAttribute("data-district-for");
+    if (Cart.has(id)) { var c = Cart.read(), l = c.find(function (x) { return x.id === id; }); if (l) { l.district = di.value.trim().slice(0, 60); Cart.write(c); } }
+  });
+  document.addEventListener("click", function (e) { var d = e.target.closest("[data-free-dl]"); if (d && window.WE_TRACK) window.WE_TRACK("download-" + d.getAttribute("data-free-dl")); });
   document.addEventListener("change", function (e) {
     var dt = e.target.closest("[data-date-for]"); if (!dt) return;
     var id = dt.getAttribute("data-date-for");
@@ -181,7 +191,8 @@
     var id = b.getAttribute("data-add"), p = byId[id]; if (!p) return;
     if (Cart.has(id)) { location.href = "checkout.html"; return; }
     var ps = document.querySelector('[data-plan-for="' + id + '"]'), pd = document.querySelector('[data-date-for="' + id + '"]');
-    Cart.add(id, ps ? ps.value : "", pd ? pd.value : "");
+    var pdi = document.querySelector('[data-district-for="' + id + '"]');
+    Cart.add(id, ps ? ps.value : "", pd ? pd.value : "", pdi ? pdi.value.trim().slice(0, 60) : "");
     window.WE_TRACK("add-" + id);
     b.textContent = "✓ Added"; b.classList.add("added");
     toast(esc(p.name) + " added <a href=\"checkout.html\">View cart →</a>");
@@ -245,8 +256,8 @@
       lines.innerHTML = c.map(function (l) {
         var p0 = byId[l.id], q = planPrice(p0, l.plan), p = Object.assign({}, p0, { price: q.price, unit: q.unit, quoteLabel: q.quoteLabel || p0.quoteLabel }), amt = p.price == null ? null : p.price * l.qty;
         if (amt == null) quotes++; else sub += amt;
-        txt.push(l.qty + " × " + p.name + (l.plan ? " [plan: " + l.plan + "]" : "") + (p0.pickDate ? " [preferred date: " + (l.date ? niceDate(l.date) : "to be agreed") + "]" : "") + " — " + (amt == null ? (p.quoteLabel || "Custom quote") : (p.from ? "from " : "") + money(amt)));
-        return '<div class="line"><div><b>' + p.icon + " " + esc(p.name) + '</b><div class="meta">' + (p.price == null ? esc(p.quoteLabel || "Custom quote") : (p.from ? "From " : "") + money(p.price) + (p.unit ? " · " + esc(p.unit) : "")) + (l.plan ? '<br/><span class="pill" style="margin-top:4px">Payment plan: ' + esc(l.plan) + '</span>' : "") + (p0.pickDate ? '<br/><label class="pill" style="margin-top:4px">Preferred date: <input type="date" data-date-for="' + esc(l.id) + '" min="' + minDate() + '" value="' + esc(l.date || "") + '" style="border:0;background:transparent;font:inherit;color:inherit"></label>' : "") + '</div>' +
+        txt.push(l.qty + " × " + p.name + (l.plan ? " [" + (p0.planLabel || "plan") + ": " + l.plan + "]" : "") + (p0.askDistrict ? " [district: " + (l.district || "to be confirmed") + "]" : "") + (p0.pickDate ? " [preferred date: " + (l.date ? niceDate(l.date) : "to be agreed") + "]" : "") + " — " + (amt == null ? (p.quoteLabel || "Custom quote") : (p.from ? "from " : "") + money(amt)));
+        return '<div class="line"><div><b>' + p.icon + " " + esc(p.name) + '</b><div class="meta">' + (p.price == null ? esc(p.quoteLabel || "Custom quote") : (p.from ? "From " : "") + money(p.price) + (p.unit ? " · " + esc(p.unit) : "")) + (l.plan ? '<br/><span class="pill" style="margin-top:4px">' + esc(p0.planLabel || "Payment plan") + ': ' + esc(l.plan) + '</span>' : "") + (p0.askDistrict ? '<br/><span class="pill" style="margin-top:4px">District: ' + esc(l.district || "to be confirmed") + '</span>' : "") + (p0.pickDate ? '<br/><label class="pill" style="margin-top:4px">Preferred date: <input type="date" data-date-for="' + esc(l.id) + '" min="' + minDate() + '" value="' + esc(l.date || "") + '" style="border:0;background:transparent;font:inherit;color:inherit"></label>' : "") + '</div>' +
           '<div style="display:flex;gap:14px;align-items:center;margin-top:8px"><span class="qty"><button type="button" aria-label="Decrease" data-q="-1" data-id="' + p.id + '">−</button><span>' + l.qty + '</span><button type="button" aria-label="Increase" data-q="1" data-id="' + p.id + '">+</button></span>' +
           '<button type="button" class="rm" data-rm="' + p.id + '">Remove</button></div></div>' +
           '<div style="text-align:right;font-weight:800">' + (amt == null ? '<span class="pill">Quote</span>' : (p.from ? '<small class="small">from </small>' : "") + money(amt)) + '</div></div>';
@@ -496,7 +507,7 @@
       var toPortal = (C.enquiryUrl ? fetch(C.enquiryUrl, { method: "POST", keepalive: true,
           headers: { "content-type": "application/json", apikey: C.enquiryKey || "" },
           body: JSON.stringify({ form_type: type, reference: id, page: location.pathname, data: c.data, labels: c.labels, track: (function () { try { return WE_LEAD.get(); } catch (e) { return {}; } })(),
-            order: form.hasAttribute("data-needs-cart") ? { items: Cart.read().map(function (l) { return { id: l.id, qty: l.qty, plan: l.plan || "", date: l.date || "" }; }), coupon: (window.WE_COUPON && window.WE_COUPON.result && window.WE_COUPON.code) || "" } : undefined }) })
+            order: form.hasAttribute("data-needs-cart") ? { items: Cart.read().map(function (l) { return { id: l.id, qty: l.qty, plan: l.plan || "", date: l.date || "", district: l.district || "" }; }), coupon: (window.WE_COUPON && window.WE_COUPON.result && window.WE_COUPON.code) || "" } : undefined }) })
         .then(function (r) { return r.ok; }).catch(function () { return false; }) : Promise.resolve(false));
       var done = function (sent) { toPortal.then(function (p) { showResult(form, type, id, text, sent || p); }); };
       var Z = C.zohoWebform;
