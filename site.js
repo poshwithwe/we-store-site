@@ -219,8 +219,10 @@
       countEl.textContent = list.length + (list.length === 1 ? " service" : " services");
     };
     if (params.get("q")) q.value = params.get("q").slice(0, 60);
-    chips.addEventListener("click", function (e) { var c = e.target.closest(".chip"); if (!c) return; active = c.getAttribute("data-cat"); draw(); });
-    q.addEventListener("input", draw);
+    // Choosing a category starts a fresh view (clears the search); typing searches all services.
+    var syncUrl = function () { try { var u = new URL(location.href); u.searchParams.delete("q"); if (active === "all") u.searchParams.delete("cat"); else u.searchParams.set("cat", active); if (q.value.trim()) u.searchParams.set("q", q.value.trim()); history.replaceState(null, "", u.pathname + u.search + u.hash); } catch (err) {} };
+    chips.addEventListener("click", function (e) { var c = e.target.closest(".chip"); if (!c) return; active = c.getAttribute("data-cat"); q.value = ""; draw(); syncUrl(); });
+    q.addEventListener("input", function () { if (q.value.trim() && active !== "all") active = "all"; draw(); syncUrl(); });
     document.addEventListener("cartchange", draw);
     draw();
   }
@@ -420,12 +422,16 @@
 
   /* ---------- consultation pop-up (form) ---------- */
   // 12 Dec: the pop-up opens on the corporate e-learning demo card; "book a free consultation" switches to the form.
-  var popDemo = '<div class="wx-pop-demo"><div class="pd-head"><span class="pd-logo"><img src="/we-logo.png" alt="" width="40" height="40"/><span><b>WE</b><small>Women Empowerment at Workplace</small></span></span><span class="pd-badge">FREE DEMO</span></div>' +
-    '<div class="pd-body"><h2 id="wxPopDemoTitle">Training your whole team? PoSH e-learning for every employee.</h2>' +
-    '<p>Online PoSH awareness training by WE with progress tracking, personalised certificates and reports for your PoSH records. Try the free demo first.</p>' +
-    '<ul class="pd-ticks"><li>Trainer-led video and 10-question assessment</li><li>Track every employee and download reports</li><li>Runs in your own LMS too (SCORM)</li></ul>' +
-    '<div class="pd-btns"><a class="pd-main" href="/posh-training-demo/#demo" data-pop-go="demo">▶ Try the free demo</a><a class="pd-alt" href="/posh-training-demo/#quote" data-pop-go="quote">Get a quote</a></div>' +
-    '<button type="button" class="pd-switch">or book a free PoSH consultation →</button></div></div>';
+  // 17 Dec: the pop-up opens on a running year-end countdown; "Book a free consultation" switches to the form.
+  var popDemo = '<div class="wx-pop-demo wx-pop-clock"><div class="pc-in">' +
+    '<span class="pc-pill" id="pcPill">PoSH year-end compliance</span>' +
+    '<h2 id="wxPopDemoTitle">The PoSH year is closing. <span>Is your workplace ready?</span></h2>' +
+    '<div class="pc-clock" aria-live="off"><div><b data-pc="d">0</b><small>Days</small></div><div><b data-pc="h">00</b><small>Hours</small></div><div><b data-pc="m">00</b><small>Mins</small></div><div><b data-pc="s">00</b><small>Secs</small></div></div>' +
+    '<p class="pc-sub" id="pcSub">IC check, annual report, employee training and PoSH audit — WE helps you close the year compliant.</p>' +
+    '<ul class="pc-ticks"><li><i class=wi-scale aria-hidden=true></i>Advocate-led PoSH experts</li><li><i class=wi-globe aria-hidden=true></i>PAN India support</li><li><i class=wi-checkc aria-hidden=true></i>Free first consultation</li></ul>' +
+    '<button type="button" class="pd-switch pc-main">Book a free consultation <span aria-hidden="true">›</span></button>' +
+    '<div class="pc-links"><a href="/posh-annual-report-format.html" data-pop-go="annual">Annual report format</a><a href="/posh-training-demo/#demo" data-pop-go="demo">Try e-learning demo</a></div>' +
+    '</div></div>';
   var popHTML = '<div class="wx-pop demo-mode" role="dialog" aria-modal="true" aria-labelledby="wxPopDemoTitle"><button class="wx-close" type="button" aria-label="Close">×</button>' + popDemo +
     '<div class="wx-pop-side"><div class="pop-logo"><img src="we-logo.png" alt="WE" width="64" height="64"/><div><b>WE</b><small>Women Empowerment at Workplace</small></div></div>' +
     '<span class="pop-eye">FREE CONSULTATION</span><p class="pop-lead">PoSH training, IC &amp; External Member, policy, SHe-Box, annual report and PoSH audit — talk to an expert.</p>' +
@@ -446,6 +452,22 @@
   var pop = $("#wxPopup");
   if (!pop) { pop = document.createElement("div"); pop.className = "wx-backdrop"; pop.id = "wxPopup"; pop.hidden = true; document.body.appendChild(pop); }
   pop.innerHTML = popHTML;
+  (function () { // running clock inside the pop-up (same deadline as the countdown bar)
+    var ist = new Date(Date.now() + 5.5 * 36e5), Y = ist.getUTCFullYear(), jan = ist.getUTCMonth() === 0;
+    var end = jan ? Date.UTC(Y, 0, 31, 18, 29, 59) : Date.UTC(Y, 11, 31, 18, 29, 59);
+    var pill = $("#pcPill", pop), sub = $("#pcSub", pop), h2 = $("#wxPopDemoTitle", pop);
+    if (pill) pill.textContent = jan ? (Y - 1) + " PoSH annual report" : Y + " year-end PoSH compliance";
+    if (jan && h2) { h2.innerHTML = "Your " + (Y - 1) + " annual report is due. <span>Is it ready?</span>"; sub.textContent = "Most District Officers expect the IC annual report by 31 January. WE can prepare it with you."; }
+    var pad = function (n) { return (n < 10 ? "0" : "") + n; }, iv = null;
+    var tick = function () {
+      var left = Math.max(0, Math.floor((end - Date.now()) / 1000));
+      var v = { d: Math.floor(left / 86400), h: pad(Math.floor(left % 86400 / 3600)), m: pad(Math.floor(left % 3600 / 60)), s: pad(left % 60) };
+      $$("[data-pc]", pop).forEach(function (b) { b.textContent = v[b.getAttribute("data-pc")]; });
+    };
+    tick();
+    // tick only while the pop-up is open
+    new MutationObserver(function () { clearInterval(iv); if (!pop.hidden) { tick(); iv = setInterval(tick, 1000); } }).observe(pop, { attributes: true, attributeFilter: ["hidden"] });
+  })();
   (function () {
     var box = $(".wx-pop", pop);
     $(".pd-switch", pop).addEventListener("click", function () { box.classList.remove("demo-mode"); box.setAttribute("aria-labelledby", "wxPopTitle"); if (window.WE_TRACK) window.WE_TRACK("popup-consultation"); var f = $("#pp_name", pop); f && f.focus({ preventScroll: true }); });
@@ -590,7 +612,8 @@
       var a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) { timer = setTimeout(open, 15000); return; } // don't interrupt typing
       var st = JSON.parse(store.sget("we_pop") || '{"n":0}'); st.n++; st.shown = Date.now(); store.sset("we_pop", JSON.stringify(st));
       pop.hidden = false; if (window.WE_TRACK) window.WE_TRACK("popup-shown");
-      var bx = $(".wx-pop", pop), f = bx.classList.contains("demo-mode") ? $(".pd-main", pop) : $("#pp_name", pop); f && f.focus({ preventScroll: true });
+      var bx = $(".wx-pop", pop); if (!$("#pp_name", pop).value) { bx.classList.add("demo-mode"); bx.setAttribute("aria-labelledby", "wxPopDemoTitle"); } // each time it opens: the running clock first
+      var f = bx.classList.contains("demo-mode") ? $(".pc-main", pop) : $("#pp_name", pop); f && f.focus({ preventScroll: true });
     };
     var plan = function () {
       clearTimeout(timer);

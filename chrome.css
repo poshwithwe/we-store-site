@@ -648,3 +648,33 @@ i[class^="wi-"]{display:inline-block;flex:none;width:1.1em;height:1.1em;vertical
 #tab-faq .svc-faq{max-width:980px;margin:0 auto 10px}
 #tab-faq>.small{max-width:980px;margin:14px auto 0}
 @media (max-width:700px){.ar-tabs{top:64px;border-radius:16px;max-width:100%}.ar-tabs button{padding:9px 12px;font-size:13px}.ar-dl{min-width:0;width:100%}}
+/* 17 Dec: running-clock pop-up (first screen of the website pop-up) */
+.wx-pop.demo-mode{width:min(560px,100%)}
+.wx-pop-clock{background:radial-gradient(circle at 12% 0,#8a2fc9 0,transparent 55%),radial-gradient(circle at 100% 100%,#c2187d66 0,transparent 55%),linear-gradient(150deg,#3b1160,#1c0833);color:#fff}
+.pc-in{padding:30px 28px 24px;text-align:center}
+.pc-pill{display:inline-block;background:#fbe3f0;color:#7a1450;font:800 12.5px Inter,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:8px 16px;margin-bottom:16px}
+.wx-pop-clock h2{font:800 27px/1.2 Inter,Arial,sans-serif;color:#fff;margin:0 0 20px;letter-spacing:-.01em}
+.wx-pop-clock h2 span{display:inline-block;color:#ff9ccc;border-bottom:3px solid #ff9ccc;padding-bottom:2px;margin-top:4px}
+.pc-clock{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 18px}
+.pc-clock div{border:1.5px solid #ffffff3d;background:#ffffff12;border-radius:14px;padding:12px 4px 10px;box-shadow:0 0 18px #e0157a26 inset}
+.pc-clock b{display:block;font:800 36px/1 Inter,Arial,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+.pc-clock small{display:block;margin-top:7px;font:700 11.5px Inter,Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#f3c6e0}
+.pc-sub{font:600 15.5px/1.5 Inter,Arial,sans-serif;color:#fff;margin:0 0 12px}
+.pc-ticks{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;padding:0;margin:0 0 20px;font:500 13.5px Inter,Arial,sans-serif;color:#e8dcf3}
+.pc-ticks li{display:inline-flex;align-items:center;gap:6px}
+.pc-ticks i{color:#ff9ccc;font-size:15px}
+.wx-pop-clock .pc-main{display:inline-flex;align-items:center;justify-content:center;gap:12px;width:min(100%,400px);margin:0 auto;padding:15px 22px;border-radius:999px;border:1.5px solid #ffffff59;background:linear-gradient(90deg,#e0157a,#ff5fa8);color:#fff;font:800 17px Inter,Arial,sans-serif;text-decoration:none;box-shadow:0 12px 28px #e0157a55;cursor:pointer}
+.wx-pop-clock .pc-main span{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#fff;color:#c2187d;font-size:20px;line-height:1}
+.wx-pop-clock .pc-main:hover{filter:brightness(1.05)}
+.pc-links{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 22px;margin-top:14px}
+.pc-links a{color:#f3c6e0!important;font:600 14px Inter,Arial,sans-serif;text-decoration:underline;text-underline-offset:3px}
+.pc-links a:hover{color:#fff!important}
+@media(max-width:480px){.pc-in{padding:56px 16px 20px}.wx-pop-clock h2{font-size:22px}.pc-clock{gap:7px}.pc-clock b{font-size:27px}.pc-clock small{font-size:10px;letter-spacing:.06em}.pc-ticks{font-size:12.5px}.wx-pop-clock .pc-main{font-size:16px}}
+/* 17 Dec: no decorative icons anywhere on the site. Kept: contact, search, cart, login, close, bottom nav, external-link arrows. */
+.wx-dropmenu a>span:first-child,.svc-hcard .ic,.svc-card .ic,.svc-ind .ic,.c-card .ic,div>.ic:has(>i[class^="wi-"]),.who .ico,.panel-head .ico,.cp-card .cp-ico,.float-card .i,.lms-course .lms-ico,.student-card .ch-ico,.pimg .emoji,.top .emoji,.ar-dl .st-ico,.ft-ico,.go-ic,.res .tile:has(>i[class^="wi-"]),.empty .big:has(>i[class^="wi-"]){display:none!important}
+.wx-cta i,.chips .chip i[class^="wi-"],.kb-tabs i[class^="wi-"],.ar-tabs i[class^="wi-"],.ar-tbtns i[class^="wi-"],.ar-note i[class^="wi-"],.st-pick label i[class^="wi-"],.svc-jump i[class^="wi-"],.tier .ribbon i[class^="wi-"],.res-jump i[class^="wi-"],.hero .tag i[class^="wi-"],.pc-ticks i,.btn i[class^="wi-"],.more-link i[class^="wi-"]:not(.wi-ext),.pd-ticks li:before{display:none!important}
+.ft-top{justify-content:flex-start}
+.float-card{gap:0}
+.pc-ticks li+li:before{content:"·";margin-right:10px;color:#ff9ccc}
+.wx-nav .wx-dropmenu a,.wx-dropmenu a{grid-template-columns:1fr!important;grid-template-rows:auto auto;column-gap:0;row-gap:2px}
+.wx-dropmenu a b,.wx-dropmenu a small{grid-column:1}
