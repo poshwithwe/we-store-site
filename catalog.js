@@ -117,7 +117,7 @@ window.WE_CATALOG = [
 
   /* ---------- PoSH TRAIN-THE-TRAINER (TTT) — fees are suggestions: edit freely ---------- */
   { id: "ttt-online", img: "img/st-video-laptop.jpg", cat: "elearning", icon: "<i class=wi-laptop aria-hidden=true></i>", name: "PoSH Train-the-Trainer — Self-paced Online", more: "train-the-trainer.html",
-    price: 5999, unit: "per learner · 30-day access", badge: "New", level: "Self-paced · approx. 6 hrs",
+    price: 2999, unit: "per learner · 30-day access", badge: "New", level: "Self-paced · approx. 6 hrs",
     desc: "Computer-based TTT programme to become a PoSH awareness trainer, at your own pace.",
     includes: ["Approx. 6 hours of self-paced video lessons, 30-day access", "Law, rules and case studies in depth", "Facilitation skills and session design", "Ready-to-use trainer deck and handouts", "Online assessment + TTT certificate", "Best for busy HR and L&D professionals"] },
 
