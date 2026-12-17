@@ -619,3 +619,32 @@ i[class^="wi-"]{display:inline-block;flex:none;width:1.1em;height:1.1em;vertical
 .st-panel .st-src a{color:#6b2fa0}
 #genState{color:#d6246e}
 @media (max-width:700px){.st-cols{grid-template-columns:1fr;gap:0}.st-pick label{white-space:normal}.st-card-head .pill{margin-left:0}}
+/* 17 Dec: annual report hub – everything in tabs */
+.ar-hub{padding-top:36px}
+.ar-tabs{position:sticky;top:76px;z-index:5;display:flex;gap:6px;overflow-x:auto;background:#fff;border:1px solid #ecdcf6;border-radius:999px;padding:6px;box-shadow:0 10px 26px #6b1d6314;margin:0 auto 22px;max-width:max-content;scrollbar-width:none}
+.ar-tabs::-webkit-scrollbar{display:none}
+.ar-tabs button{flex:0 0 auto;display:flex;align-items:center;gap:7px;border:0;background:none;border-radius:999px;padding:10px 16px;font:600 14px Inter,Arial,sans-serif;color:#6b1d63;cursor:pointer;white-space:nowrap}
+.ar-tabs button[aria-selected="true"]{background:linear-gradient(135deg,#4a0e6b,#7b2cbf);color:#fff;box-shadow:0 6px 16px #4a0e6b40}
+.ar-tabs button:focus-visible{outline:2px solid #e46ba0;outline-offset:2px}
+.ar-panel{animation:stIn .2s ease-out}
+.ar-panel>.head{text-align:center;margin-bottom:6px}
+.st-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;max-width:860px;margin:14px auto 0}
+.st-chip{border:1px solid #f6d3e6;background:#fff7fb;color:#d6246e;border-radius:999px;padding:6px 12px;font:600 13px Inter,Arial,sans-serif;cursor:pointer}
+.st-chip:hover{background:#fbe6f1}
+.ar-accs{display:grid;gap:10px;max-width:980px;margin:0 auto}
+.ar-acc{background:#fff;border:1px solid #ecdcf6;border-radius:16px;overflow:hidden}
+.ar-acc summary{cursor:pointer;list-style:none;padding:16px 20px;font-weight:800;color:#2a0f45;font-size:16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ar-acc summary::-webkit-details-marker{display:none}
+.ar-acc summary::after{content:"+";font-size:22px;color:#d6246e;font-weight:400}
+.ar-acc[open] summary::after{content:"–"}
+.ar-acc[open] summary{border-bottom:1px solid #f1e6f7}
+.ar-acc-body{padding:14px 20px 20px}
+.ar-acc-body .svc-grid{margin-top:12px}
+.ar-free{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:4px auto 20px}
+.ar-dl{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #ecdcf6;border-radius:14px;padding:12px 16px;text-decoration:none;color:#2a0f45;min-width:280px;box-shadow:0 6px 18px #6b1d630d}
+.ar-dl:hover{border-color:#e46ba0}
+.ar-dl small{display:block;color:#d6246e;font-weight:700;font-size:12px}
+.ar-cta{margin-top:26px}
+#tab-faq .svc-faq{max-width:980px;margin:0 auto 10px}
+#tab-faq>.small{max-width:980px;margin:14px auto 0}
+@media (max-width:700px){.ar-tabs{top:64px;border-radius:16px;max-width:100%}.ar-tabs button{padding:9px 12px;font-size:13px}.ar-dl{min-width:0;width:100%}}

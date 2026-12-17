@@ -23,17 +23,43 @@
   /* ---------- State picker → State card → generator ---------- */
   var sel = $("#g_state");
   if (sel) sel.innerHTML = '<option value="">Select…</option>' + STATES.map(function (s) { return "<option>" + esc(s.n) + "</option>"; }).join("");
-  var pick = $("#stSelect"), panel = $("#stPanel"), genSec = $("#generator");
+  var pick = $("#stSelect"), panel = $("#stPanel");
   if (pick) {
     pick.insertAdjacentHTML("beforeend", STATES.map(function (s, i) { return '<option value="' + i + '">' + esc(s.n) + (s.status === "notice" ? " – official notice found" : "") + "</option>"; }).join(""));
     pick.addEventListener("change", function () { if (pick.value === "") { panel.hidden = true; return; } showState(+pick.value); });
   }
+  /* ---------- tabs ---------- */
+  var TABS = ["state", "generator", "guide", "downloads", "faq"];
+  function showTab(name, scroll) {
+    if (TABS.indexOf(name) < 0) name = "state";
+    TABS.forEach(function (t) {
+      var b = $("#t-" + t), pn = $("#tab-" + t); if (!b || !pn) return;
+      var on = t === name; b.setAttribute("aria-selected", on ? "true" : "false"); b.tabIndex = on ? 0 : -1; pn.hidden = !on;
+    });
+    if (scroll) { var hub = $("#hub"); if (hub) hub.scrollIntoView({ behavior: "smooth", block: "start" }); }
+    if (history.replaceState) history.replaceState(null, "", "#tab-" + name);
+  }
+  document.querySelectorAll("[data-tab]").forEach(function (b) {
+    b.addEventListener("click", function () { showTab(b.getAttribute("data-tab"), false); });
+    b.addEventListener("keydown", function (e) {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      var i = TABS.indexOf(b.getAttribute("data-tab")) + (e.key === "ArrowRight" ? 1 : -1); i = (i + TABS.length) % TABS.length;
+      showTab(TABS[i], false); $("#t-" + TABS[i]).focus();
+    });
+  });
+  document.querySelectorAll("[data-tab-go]").forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); showTab(a.getAttribute("data-tab-go"), true); }); });
+  var hm = (location.hash || "").match(/^#(?:tab-)?(state|generator|guide|downloads|faq|states|buy)$/);
+  if (hm) showTab({ states: "state", buy: "downloads" }[hm[1]] || hm[1], true);
+
+  /* States with an official notice – quick chips */
+  var chips = $("#stChips");
+  if (chips) chips.innerHTML = '<span class="small">Official notices found:</span>' + STATES.map(function (s, i) { return s.status === "notice" ? '<button type="button" class="st-chip" data-pick="' + i + '">' + esc(s.n) + "</button>" : ""; }).join("");
+  if (chips) chips.addEventListener("click", function (e) { var b = e.target.closest("[data-pick]"); if (!b) return; pick.value = b.getAttribute("data-pick"); showState(+pick.value); });
+
   function openGenerator(name) {
-    if (!genSec) return;
-    genSec.hidden = false;
+    showTab("generator", true);
     if (sel && name) sel.value = name;
     var gs = $("#genState"); if (gs) gs.textContent = name ? " – " + name : "";
-    genSec.scrollIntoView({ behavior: "smooth", block: "start" });
     setTimeout(function () { var f = $("#g_org"); if (f) f.focus({ preventScroll: true }); }, 500);
     if (window.WE_TRACK) window.WE_TRACK("annual-generator-open");
   }
@@ -60,7 +86,6 @@
     };
     if (window.WE_TRACK) window.WE_TRACK("annual-state-" + s.n);
   }
-  if (location.hash === "#generator") openGenerator("");
 
   /* ---------- generator: repeatable rows ---------- */
   var ROWS = {

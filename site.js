@@ -371,7 +371,7 @@
   });
 
   /* ---------- website settings from WE admin (pop-up timer, countdown bar) ---------- */
-  var SITE_DEF = { popup: { enabled: true, first_delay: C.popupDelaySeconds || 15, repeat_every: 180, max_per_visit: 3 }, countdown: { enabled: true, annual_report_link: "store.html?q=annual%20report", audit_link: "store.html?q=audit" } };
+  var SITE_DEF = { popup: { enabled: true, first_delay: C.popupDelaySeconds || 15, repeat_every: 180, max_per_visit: 3 }, countdown: { enabled: true, annual_report_link: "posh-annual-report-format.html", audit_link: "store.html?q=audit" } };
   var siteSettings = (function () {
     try { var c = JSON.parse(store.sget("we_site_cfg") || "null"); if (c && Date.now() - c.t < 6e5) return Promise.resolve(c.v); } catch (e) {}
     if (!C.learningUrl) return Promise.resolve(SITE_DEF);
