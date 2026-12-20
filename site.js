@@ -643,5 +643,6 @@
   };
   if (reduce || !("IntersectionObserver" in window)) return;
   var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); run(e.target); } }); }, { threshold: 0.4 });
-  els.forEach(function (el) { el.textContent = "0" + (el.getAttribute("data-suffix") || ""); io.observe(el); });
+  /* 2.2 fix: keep the real number in the page until the count-up actually starts (no "0+" for crawlers, screenshots or slow devices) */
+  els.forEach(function (el) { io.observe(el); });
 })();

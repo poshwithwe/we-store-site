@@ -1,0 +1,221 @@
+/* WE Glacier Luxe — design layer (Part 2.1 prototype). Loads after chrome.gl.css / site.gl.css. */
+:root{
+  --we-deep:#071B3A; --we-midnight:#0A2F5C; --we-royal:#145DA0; --we-ocean:#2E8BC0;
+  --we-crystal:#78C7E8; --we-ice:#DDF4FF; --we-pink:#FF4FA3; --we-pink-soft:#FFC4E1;
+  --we-magenta:#A60085; --we-white:#FFFFFF;
+  --g-glacier:linear-gradient(135deg,#071B3A,#145DA0,#2E8BC0);
+  --g-pink:linear-gradient(110deg,#FF65AC,#E7218B,#A60085);
+  --g-mid-pink:linear-gradient(110deg,#071B3A,#145DA0,#E7218B);
+  --g-ice:linear-gradient(135deg,#FFFFFF,#DDF4FF,#78C7E8);
+  --g-border:linear-gradient(110deg,#145DA0,#78C7E8,#FF4FA3);
+  --g-btn-blue:linear-gradient(90deg,#0A2F5C,#2E8BC0 55%,#145DA0);
+  --gl-ease:cubic-bezier(.2,.7,.2,1);
+}
+
+/* ---------- Header: clean translucent white ---------- */
+html.gl .wx-topbar{background:var(--we-deep)!important;color:var(--we-ice)!important}
+html.gl .wx-topbar a{color:var(--we-ice)!important}
+html.gl .wx-header{background:rgba(255,255,255,.88)!important;backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid rgba(20,93,160,.12)!important;box-shadow:0 8px 30px -18px rgba(7,27,58,.35)}
+html.gl .wx-nav>a,html.gl .wx-nav .wx-dropbtn{color:var(--we-deep)!important}
+html.gl .wx-nav>a:hover,html.gl .wx-nav .wx-dropbtn:hover{color:var(--we-royal)!important}
+
+/* ---------- Glossy pill buttons ---------- */
+html.gl .gl-btn,html.gl .btn,html.gl .wx-cta{
+  position:relative;isolation:isolate;overflow:hidden;
+  border-radius:999px!important;border:1px solid rgba(255,255,255,.22)!important;color:#fff!important;
+  font-weight:700;letter-spacing:.01em;text-decoration:none;
+  background:linear-gradient(90deg,#0A2F5C,#145DA0 60%,#1E6FAF)!important;
+  box-shadow:0 12px 28px -12px rgba(46,139,192,.75),inset 0 1px 0 rgba(255,255,255,.35)!important;
+  transition:transform .35s var(--gl-ease),box-shadow .35s var(--gl-ease),filter .35s!important;
+}
+html.gl .gl-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:16px 32px;font-size:19px;font-weight:800}
+/* .gl-btn text is "large" (≥18.66px bold) so 3:1 applies; small .btn uses darker accessible stops (≥4.5:1) */
+/* glossy top reflection */
+html.gl .gl-btn::before,html.gl .btn::before,html.gl .wx-cta::before{
+  content:"";position:absolute;left:6%;right:6%;top:2px;height:48%;border-radius:999px;z-index:-1;
+  background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,0));pointer-events:none}
+/* shine sweep */
+html.gl .gl-btn::after,html.gl .btn::after,html.gl .wx-cta::after{
+  content:"";position:absolute;top:-20%;bottom:-20%;width:38%;left:-60%;z-index:-1;transform:skewX(-20deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transition:left .8s var(--gl-ease);pointer-events:none}
+html.gl .gl-btn:hover,html.gl .btn:hover,html.gl .wx-cta:hover{transform:translateY(-2px);filter:brightness(1.06);
+  box-shadow:0 18px 36px -12px rgba(46,139,192,.9),inset 0 1px 0 rgba(255,255,255,.4)!important;color:#fff!important}
+html.gl .gl-btn:hover::after,html.gl .btn:hover::after,html.gl .wx-cta:hover::after{left:130%}
+html.gl .gl-btn:focus-visible,html.gl .btn:focus-visible,html.gl .wx-cta:focus-visible{outline:3px solid var(--we-crystal);outline-offset:3px}
+
+/* pink = registration / key CTA */
+html.gl .btn.cta-pink,html.gl .wx-cta{background:linear-gradient(110deg,#D41C7E,#C0157A 45%,#A60085)!important;
+  box-shadow:0 12px 28px -12px rgba(231,33,139,.8),inset 0 1px 0 rgba(255,255,255,.38)!important}
+html.gl .gl-pink:hover,html.gl .btn.cta-pink:hover,html.gl .wx-cta:hover{box-shadow:0 18px 36px -12px rgba(231,33,139,.95),inset 0 1px 0 rgba(255,255,255,.45)!important}
+html.gl .wx-cta i{display:none}
+/* secondary: glass outline */
+html.gl .btn.ghost,html.gl .btn.outline-light{background:rgba(255,255,255,.08)!important;border:1.5px solid rgba(120,199,232,.55)!important;
+  backdrop-filter:blur(6px);box-shadow:none!important}
+html.gl .btn.ghost{color:var(--we-royal)!important;background:rgba(221,244,255,.55)!important;border-color:rgba(20,93,160,.35)!important}
+html.gl .btn.gold{background:var(--g-btn-blue)!important}
+
+/* ---------- HERO ---------- */
+html.gl .gl-hero{position:relative;overflow:hidden;isolation:auto;color:#fff;padding:84px 0 104px;
+  background:
+    radial-gradient(900px 560px at 76% 42%,rgba(46,139,192,.42),transparent 62%),
+    radial-gradient(520px 380px at 92% 88%,rgba(231,33,139,.16),transparent 70%),
+    linear-gradient(135deg,#071B3A 0%,#0A2F5C 52%,#145DA0 100%)}
+html.gl .gl-waves{position:absolute;left:-8%;right:-8%;bottom:-14%;height:74%;pointer-events:none;
+  background:url(img/glacier/waves-1920.webp) 70% 50%/cover no-repeat;mix-blend-mode:screen;opacity:.5;
+  filter:saturate(.7) hue-rotate(-14deg);
+  -webkit-mask-image:radial-gradient(ellipse 72% 95% at 72% 100%,#000 38%,rgba(0,0,0,.45) 62%,transparent 82%);mask-image:radial-gradient(ellipse 72% 95% at 72% 100%,#000 38%,rgba(0,0,0,.45) 62%,transparent 82%);
+  animation:glWave 22s ease-in-out infinite alternate}
+html.gl .gl-hero-grid{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:center}
+html.gl .gl-eyebrow{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.22em;color:var(--we-ice)!important;
+  padding:7px 14px;border-radius:999px;border:1px solid rgba(120,199,232,.45);background:rgba(120,199,232,.10)}
+html.gl .gl-hero h1{margin:22px 0 18px;font-size:clamp(38px,5.4vw,68px);line-height:1.04;letter-spacing:-.02em;font-weight:800;color:#fff!important}
+html.gl .gl-hero h1 span{display:block}
+html.gl .gl-hero h1 .l1{color:#FFFFFF!important}
+html.gl .gl-hero h1 .l2{background:linear-gradient(90deg,#DDF4FF,#78C7E8 70%,#9AD7F2);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+html.gl .gl-hero h1 .l3{background:linear-gradient(90deg,#FFC4E1,#FF8CC4 40%,#FF65AC);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+html.gl .gl-hero p.gl-lead{max-width:540px;font-size:clamp(17px,1.5vw,20px);line-height:1.6;color:#FFFFFF!important;opacity:1}
+html.gl .gl-btns{display:flex;flex-wrap:wrap;gap:14px;margin-top:30px}
+html.gl .gl-trust{margin-top:26px;font-size:14px;color:var(--we-ice)!important}
+
+/* crystal globe: the reference render is on black, so blend it with screen to make the black transparent */
+html.gl .gl-visual{position:relative;display:grid;place-items:center;min-height:440px}
+html.gl .gl-globe{position:relative;width:min(540px,100%);aspect-ratio:1;mix-blend-mode:screen;
+  animation:glFloat 9s ease-in-out infinite;will-change:transform}
+html.gl .gl-globe img{display:block;width:100%;height:100%;filter:brightness(1.15) contrast(1.1) saturate(1.25)}
+html.gl .gl-tint{position:absolute;inset:7%;border-radius:50%;mix-blend-mode:color;
+  background:radial-gradient(circle at 34% 28%,#78C7E8,#2E8BC0 55%,#145DA0 80%)}
+html.gl .gl-glow{position:absolute;inset:4%;border-radius:50%;
+  background:radial-gradient(circle at 30% 24%,rgba(221,244,255,.55),rgba(221,244,255,0) 34%),
+             radial-gradient(circle at 50% 50%,rgba(46,139,192,.0) 52%,rgba(120,199,232,.28) 66%,rgba(120,199,232,0) 72%)}
+html.gl .gl-pinkref{position:absolute;inset:8%;border-radius:50%;
+  background:radial-gradient(circle at 82% 80%,rgba(255,79,163,.55),rgba(255,79,163,0) 30%);animation:glPink 7s ease-in-out infinite alternate}
+html.gl .gl-halo{position:absolute;width:min(620px,110%);aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle,rgba(120,199,232,.28),rgba(120,199,232,0) 62%);filter:blur(6px)}
+html.gl .gl-p{position:absolute;border-radius:50%;background:#FF8CC4;box-shadow:0 0 12px 3px rgba(255,79,163,.6);opacity:.75;animation:glRise 11s linear infinite}
+html.gl .gl-p.w{background:#DDF4FF;box-shadow:0 0 12px 3px rgba(120,199,232,.7)}
+html.gl .gl-p1{width:6px;height:6px;left:12%;top:70%;animation-delay:-2s}
+html.gl .gl-p2{width:4px;height:4px;left:82%;top:24%;animation-delay:-6s}
+html.gl .gl-p3{width:5px;height:5px;left:70%;top:86%;animation-delay:-4s}
+html.gl .gl-p4{width:3px;height:3px;left:24%;top:18%;animation-delay:-8s}
+html.gl .gl-p5{width:5px;height:5px;left:92%;top:58%;animation-delay:-1s}
+
+@keyframes glFloat{0%,100%{transform:translate3d(0,0,0) rotate(0)}50%{transform:translate3d(0,-16px,0) rotate(2deg)}}
+@keyframes glWave{from{transform:translateX(0) scale(1)}to{transform:translateX(-3%) scale(1.04)}}
+@keyframes glPink{from{opacity:.55}to{opacity:1}}
+@keyframes glRise{0%{transform:translateY(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-140px);opacity:0}}
+
+/* ---------- Former hero becomes a light "intro" band (all content kept) ---------- */
+html.gl .gl-intro{background:linear-gradient(135deg,#FFFFFF 0%,#EEF9FF 55%,#DDF4FF 100%)!important;color:var(--we-deep)!important;padding:64px 0!important}
+html.gl .gl-intro::before,html.gl .gl-intro::after{display:none!important}
+html.gl .gl-intro h2,html.gl .gl-intro p,html.gl .gl-intro .lead,html.gl .gl-intro .eyebrow,html.gl .gl-intro .stats span,html.gl .gl-intro .stats b{color:var(--we-deep)!important}
+html.gl .gl-intro h2{font-size:clamp(28px,3.2vw,42px);line-height:1.15}
+html.gl .gl-intro h2 em{font-style:normal;background:var(--g-mid-pink);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+html.gl .gl-intro .eyebrow{color:var(--we-royal)!important}
+html.gl .gl-intro .btn.outline-light{color:var(--we-royal)!important;background:rgba(255,255,255,.7)!important;border-color:rgba(20,93,160,.35)!important}
+html.gl .gl-intro .hero-photo-wrap img{border-radius:24px;box-shadow:0 30px 60px -30px rgba(7,27,58,.45)}
+
+/* ---------- Premium cards: white/ice, gradient top border ---------- */
+html.gl .svc-hcard,html.gl .ft-card,html.gl .who,html.gl .kit-card,html.gl .we-numcard{
+  background:linear-gradient(#fff,#fff) padding-box,var(--g-border) border-box!important;
+  border:1px solid transparent!important;border-top-width:4px!important;border-radius:20px!important;
+  box-shadow:0 18px 40px -26px rgba(7,27,58,.35)!important;transition:transform .35s var(--gl-ease),box-shadow .35s var(--gl-ease)!important}
+html.gl .svc-hcard:hover,html.gl .ft-card:hover,html.gl .who:hover{transform:translateY(-4px);box-shadow:0 26px 50px -24px rgba(20,93,160,.45)!important}
+html.gl .svc-hcard b,html.gl .ft-card h3,html.gl .who b{color:var(--we-deep)!important}
+
+/* ---------- Dark sections: always white text ---------- */
+html.gl .band,html.gl .wx-footer{background:var(--g-glacier)!important}
+html.gl .band,html.gl .band h2,html.gl .band p,html.gl .wx-footer,html.gl .wx-footer h4,html.gl .wx-footer p{color:#fff!important}
+html.gl .wx-footer a,html.gl .wx-footer li,html.gl .wx-footer small,html.gl .wx-legal span{color:var(--we-ice)!important}
+
+/* ---------- Responsive ---------- */
+@media (max-width:900px){
+  html.gl .gl-hero{padding:48px 0 64px}
+  html.gl .gl-hero-grid{grid-template-columns:1fr;gap:8px}
+  html.gl .gl-visual{min-height:0;margin-top:22px}
+  html.gl .gl-globe{width:min(250px,66vw)}
+  html.gl .gl-halo{width:min(300px,80vw)}
+  html.gl .gl-eyebrow{letter-spacing:.12em;font-size:11px}
+  html.gl .gl-hero h1{margin:16px 0 12px}
+  html.gl .gl-btns .gl-btn{flex:1 1 100%}
+  html.gl .gl-waves{height:52%;opacity:.4}
+}
+
+/* ---------- Reduced motion: static, still attractive ---------- */
+@media (prefers-reduced-motion:reduce){
+  html.gl .gl-globe,html.gl .gl-waves,html.gl .gl-pinkref,html.gl .gl-p{animation:none!important}
+  html.gl .gl-btn::after,html.gl .btn::after,html.gl .wx-cta::after{display:none}
+  html.gl .gl-btn,html.gl .btn,html.gl .svc-hcard,html.gl .ft-card,html.gl .who{transition:none!important}
+}
+
+/* hero buttons: brand gradients, large text */
+html.gl .gl-btn.gl-blue{background:var(--g-btn-blue)!important}
+html.gl .gl-btn.gl-pink{background:linear-gradient(110deg,#FF65AC 0%,#E7218B 30%,#A60085 100%)!important;
+  box-shadow:0 12px 28px -12px rgba(231,33,139,.8),inset 0 1px 0 rgba(255,255,255,.38)!important}
+html.gl .gl-btn.gl-blue,html.gl .gl-btn.gl-pink{text-shadow:0 1px 2px rgba(7,27,58,.35)}
+
+/* ---------- Photo in front of the globe (owner request 20 Dec) ---------- */
+html.gl .gl-visual{isolation:auto}
+html.gl .gl-globe{position:absolute;top:50%;left:50%;width:min(600px,118%);translate:-50% -50%}
+html.gl .gl-halo{position:absolute;top:50%;left:50%;translate:-50% -50%}
+html.gl .gl-photo{position:relative;z-index:2;width:min(440px,82%);margin:0 auto}
+html.gl .gl-photo img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:28px;
+  border:1.5px solid rgba(221,244,255,.55);
+  box-shadow:0 40px 80px -30px rgba(7,27,58,.85),0 0 0 8px rgba(120,199,232,.10),0 0 60px -10px rgba(120,199,232,.45)}
+html.gl .gl-photo::after{content:"";position:absolute;inset:0;border-radius:28px;pointer-events:none;
+  background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,0) 38%)}
+html.gl .gl-photo .float-card{background:rgba(255,255,255,.92)!important;backdrop-filter:blur(10px);border:1px solid rgba(120,199,232,.5)!important;border-radius:16px!important;box-shadow:0 18px 40px -18px rgba(7,27,58,.6)!important;z-index:3}
+html.gl .gl-photo .float-card b{color:var(--we-deep)!important}
+html.gl .gl-photo .float-card small{color:#3d5a7a!important}
+html.gl .gl-intro .hero-grid{grid-template-columns:1fr!important;max-width:900px}
+@media (max-width:900px){
+  html.gl .gl-visual{min-height:380px;margin-top:28px}
+  html.gl .gl-globe{width:min(380px,100vw)}
+  html.gl .gl-photo{width:min(280px,72vw)}
+}
+html.gl .gl-globe{translate:-36% -52%;width:min(560px,112%)}
+html.gl .gl-photo{transform:translate(-9%,7%)}
+@media (max-width:900px){html.gl .gl-globe{translate:-40% -56%}html.gl .gl-photo{transform:translate(-8%,6%)}}
+
+/* ---------- Step 2.2: crystal icons + components ---------- */
+html.gl .gl-ico{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:18px;margin-bottom:12px;
+  background:radial-gradient(circle at 30% 25%,#FFFFFF,#EEF9FF 60%,#DDF4FF);box-shadow:inset 0 0 0 1px rgba(120,199,232,.45),0 10px 22px -14px rgba(20,93,160,.6)}
+html.gl .gl-ico svg{width:46px;height:46px;overflow:visible}
+html.gl .svc-hcard:hover .gl-ico svg,html.gl .who:hover .gl-ico svg{animation:glIcoFloat 1.6s ease-in-out infinite}
+@keyframes glIcoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px) rotate(-2deg)}}
+html.gl .gl-icorow{display:flex;flex-wrap:wrap;gap:14px;margin-top:34px}
+html.gl .gl-icorow.dark .gl-ico{background:rgba(221,244,255,.10);box-shadow:inset 0 0 0 1px rgba(120,199,232,.35)}
+html.gl .gl-icogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:18px;margin-top:16px}
+html.gl .gl-icogrid>div{display:grid;justify-items:center;text-align:center;gap:4px;color:var(--we-deep)}
+html.gl .gl-icogrid .gl-ico{width:84px;height:84px}html.gl .gl-icogrid .gl-ico svg{width:62px;height:62px}
+html.gl .gl-swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin:14px 0}
+html.gl .gl-swatches div{display:grid;gap:2px;font-size:13px;color:var(--we-deep)}
+html.gl .gl-swatches i{display:block;height:56px;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(7,27,58,.12)}
+html.gl .gl-grads{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+html.gl .gl-grads div{height:70px;border-radius:16px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px}
+@media (prefers-reduced-motion:reduce){html.gl .gl-ico svg{animation:none!important}}
+
+/* ---------- Step 2.3: WCAG AA fixes found by axe ---------- */
+html.gl .wx-freepill,html.gl .free-tag,html.gl .tag.free-tag{background:#15803d!important;color:#fff!important}
+html.gl .wx-freepill:hover{background:#166534!important}
+html.gl .eyebrow{color:var(--we-royal)}
+html.gl :is(.hero-dark,.band,.gl-hero,.pagehero,.svc-hero,.c-hero,.free-tools,.wx-footer) .eyebrow{color:var(--we-crystal)}
+html.gl .gl-intro .eyebrow{color:var(--we-royal)!important}
+html.gl .ar-note{color:#1f5f8f!important}
+html.gl .wx-topbar a.wx-freepill{color:#fff!important;background:#15803d!important}
+html.gl .live-stats span,html.gl h2>small{color:#3d5368!important}
+/* pre-existing 9px mobile overflow in "By the numbers" (10,000+ wider than a 2-col cell at 375px) */
+html.gl .we-nums>div{min-width:0}
+@media (max-width:480px){html.gl .we-nums>div{padding:20px 14px}html.gl .we-nums b{font-size:clamp(28px,8.4vw,40px)}}
+/* secondary buttons inside dark heroes/bands: glass outline with white text */
+html.gl :is(.pagehero,.svc-hero,.c-hero,.hero,.band,.hero-dark:not(.gl-intro),.free-tools) :is(.btn.ghost,.btn.outline-light,.btn.gold+.btn:not(.cta-pink)){
+  background:rgba(255,255,255,.10)!important;color:#fff!important;border:1.5px solid rgba(120,199,232,.6)!important;backdrop-filter:blur(6px);box-shadow:none!important}
+html.gl :is(.pagehero,.svc-hero,.c-hero,.hero,.band,.hero-dark:not(.gl-intro),.free-tools) :is(.btn.ghost,.btn.outline-light):hover{background:rgba(120,199,232,.22)!important;color:#fff!important}
+/* inner-page heroes: Glacier gradient + translucent glass waves (decorative, right side, never behind the text column) */
+html.gl :is(.pagehero,.svc-hero,.c-hero){position:relative;overflow:hidden;isolation:isolate;
+  background:radial-gradient(700px 320px at 88% 10%,rgba(46,139,192,.45),transparent 62%),radial-gradient(420px 260px at 96% 96%,rgba(231,33,139,.14),transparent 70%),linear-gradient(135deg,#071B3A 0%,#0A2F5C 55%,#145DA0 100%)!important;color:#fff!important}
+html.gl :is(.pagehero,.svc-hero,.c-hero)::after{content:"";position:absolute;z-index:-1;right:-6%;bottom:-30%;width:min(760px,62%);height:150%;pointer-events:none;
+  background:url(/img/glacier/waves-960.webp) center/cover no-repeat;mix-blend-mode:screen;opacity:.42;filter:saturate(.7) hue-rotate(-14deg);
+  -webkit-mask-image:radial-gradient(ellipse 70% 70% at 65% 60%,#000 35%,transparent 75%);mask-image:radial-gradient(ellipse 70% 70% at 65% 60%,#000 35%,transparent 75%)}
+html.gl :is(.pagehero,.svc-hero,.c-hero) :is(h1,h2,p,.lead,li,.crumbs,.crumbs a){color:#fff}
+html.gl :is(.pagehero,.svc-hero,.c-hero) .crumbs,html.gl :is(.pagehero,.svc-hero,.c-hero) .crumbs a{color:var(--we-ice)!important}
+@media (max-width:700px){html.gl :is(.pagehero,.svc-hero,.c-hero)::after{width:90%;opacity:.28;right:-30%}}
