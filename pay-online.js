@@ -1,11 +1,16 @@
 /* WE — online payment with Cashfree (Step 4.1).
    Shown after an order request is saved, only when online payment is switched on
-   (config.js → onlinePayment) or while testing (checkout.html?cftest=1).
+   (config.js → onlinePayment) or while testing with a test link made in the WE portal
+   (checkout.html?cftest=<test pass>; the server checks the pass and the test email list).
    The amount is worked out on the WE server; this page never sets the price. */
 (function () {
   var C = window.WE_CONFIG || {};
-  try { if (/[?&]cftest=1\b/.test(location.search)) sessionStorage.setItem("we_cftest", "1"); } catch (e) {}
-  function testing() { try { return sessionStorage.getItem("we_cftest") === "1"; } catch (e) { return false; } }
+  try {
+    var tp = /[?&]cftest=([0-9a-z]{6,12}\.[A-Za-z0-9_-]{32})(?:&|$)/.exec(location.search);
+    if (tp) { sessionStorage.setItem("we_cftest", tp[1]); history.replaceState(null, "", location.pathname + location.search.replace(/([?&])cftest=[^&]*&?/, "$1").replace(/[?&]$/, "") + location.hash); }
+  } catch (e) {}
+  function testPass() { try { return sessionStorage.getItem("we_cftest") || ""; } catch (e) { return ""; } }
+  function testing() { return /^[0-9a-z]{6,12}\.[A-Za-z0-9_-]{32}$/.test(testPass()); }
   function enabled() { return (C.onlinePayment && C.onlinePayment !== "off") || testing(); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function money(n) { return "₹" + Number(n).toLocaleString("en-IN", { maximumFractionDigits: 2 }); }
@@ -49,7 +54,7 @@
     btn.addEventListener("click", function () {
       btn.disabled = true; btn.textContent = "Opening secure payment…"; msg.textContent = "";
       fetch(C.enquiryUrl, { method: "POST", headers: { "content-type": "application/json", apikey: C.enquiryKey || "" },
-        body: JSON.stringify({ pay: "create", reference: reference }) })
+        body: JSON.stringify(testing() ? { pay: "create", reference: reference, test_pass: testPass() } : { pay: "create", reference: reference }) })
         .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "Payment could not start."); return j; }); })
         .then(function (o) {
           return loadSdk().then(function (CF) {
