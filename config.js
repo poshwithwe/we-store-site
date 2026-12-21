@@ -25,6 +25,10 @@ window.WE_CONFIG = {
   corporateUrl: "https://cisulvyhcxtkylsnyjlk.supabase.co/functions/v1/corporate",
   enquiryKey: "sb_publishable_aWYCNvmRrM5eWjgvtDIPRg_l1Y_FCKp",
 
+  // ONLINE PAYMENT (Cashfree, Step 4.1). "off" = customers do not see "Pay online".
+  // While testing, open checkout.html?cftest=1 to see it. Keys are only in Supabase secrets.
+  onlinePayment: "off",
+
   // (Optional, not used) Google Sheets backend URL
   // Paste your Google Apps Script web-app URL here (see backend/BACKEND_SETUP.md).
   // When set: every form is saved to your Google Sheet, admin.html works,
