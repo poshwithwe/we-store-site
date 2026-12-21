@@ -139,9 +139,10 @@
   Cart.badge();
 
   // price for the chosen payment plan (External Member: annual fee paid yearly / half-yearly / quarterly / monthly)
-  function planPrice(p, plan) {
+  function planPrice(p, plan, qty) {
     if (p.planPrices && plan && p.planPrices[plan]) return { price: p.planPrices[plan][0], unit: p.planPrices[plan][1], quoteLabel: "Per meeting – on request" };
-    return { price: p.price, unit: p.unit, quoteLabel: p.quoteLabel, from: p.from };
+    var pr = p.price; if (p.slabs && pr != null && qty) p.slabs.forEach(function (s) { if (qty >= s[0]) pr = s[1]; }); // bulk seat prices (Step 3.2); the server applies the same slabs
+    return { price: pr, unit: pr !== p.price ? "per seat · bulk price" : p.unit, quoteLabel: p.quoteLabel, from: p.from };
   }
   window.WE_PLAN_PRICE = planPrice;
   function onPage(u) { var here = location.pathname.replace(/\.html$/, "").replace(/\/$/, ""); return here.split("/").pop() === u.replace(/\.html$/, ""); }
@@ -259,7 +260,7 @@
       if (formWrap) formWrap.classList.remove("is-empty");
       var sub = 0, quotes = 0, txt = [];
       lines.innerHTML = c.map(function (l) {
-        var p0 = byId[l.id], q = planPrice(p0, l.plan), p = Object.assign({}, p0, { price: q.price, unit: q.unit, quoteLabel: q.quoteLabel || p0.quoteLabel }), amt = p.price == null ? null : p.price * l.qty;
+        var p0 = byId[l.id], q = planPrice(p0, l.plan, l.qty), p = Object.assign({}, p0, { price: q.price, unit: q.unit, quoteLabel: q.quoteLabel || p0.quoteLabel }), amt = p.price == null ? null : p.price * l.qty;
         if (amt == null) quotes++; else sub += amt;
         txt.push(l.qty + " × " + p.name + (l.plan ? " [" + (p0.planLabel || "plan") + ": " + l.plan + "]" : "") + (p0.askDistrict ? " [district: " + (l.district || "to be confirmed") + "]" : "") + (p0.pickDate ? " [preferred date: " + (l.date ? niceDate(l.date) : "to be agreed") + "]" : "") + " — " + (amt == null ? (p.quoteLabel || "Custom quote") : (p.from ? "from " : "") + money(amt)));
         return '<div class="line"><div><b>' + p.icon + " " + esc(p.name) + '</b><div class="meta">' + (p.price == null ? esc(p.quoteLabel || "Custom quote") : (p.from ? "From " : "") + money(p.price) + (p.unit ? " · " + esc(p.unit) : "")) + (l.plan ? '<br/><span class="pill" style="margin-top:4px">' + esc(p0.planLabel || "Payment plan") + ': ' + esc(l.plan) + '</span>' : "") + (p0.askDistrict ? '<br/><span class="pill" style="margin-top:4px">District: ' + esc(l.district || "to be confirmed") + '</span>' : "") + (p0.pickDate ? '<br/><label class="pill" style="margin-top:4px">Preferred date: <input type="date" data-date-for="' + esc(l.id) + '" min="' + minDate() + '" value="' + esc(l.date || "") + '" style="border:0;background:transparent;font:inherit;color:inherit"></label>' : "") + '</div>' +

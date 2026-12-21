@@ -41,7 +41,7 @@ window.WE_CATALOG = [
     includes: ["Appointment as External Member (term agreed in writing)", "On-site IC meetings and hearings", "Annual fee – pay yearly, half-yearly, quarterly or monthly; per-meeting fee on request", "Travel and stay, if any, confirmed in the quote"] },
 
   { id: "inquiry-support", img: "img/st-two-women.jpg", cat: "committee", icon: "<i class=wi-doc aria-hidden=true></i>", name: "Complaint Inquiry Support", more: "corporate-enquiry.html",
-    price: null, quoteLabel: "Case-based quote",
+    price: 7999, unit: "per case",
     desc: "Procedural assistance and documentation for IC inquiries.",
     includes: ["Procedure guidance", "Notices and timelines", "Inquiry report support"] },
 
@@ -61,12 +61,12 @@ window.WE_CATALOG = [
     includes: ["Rule 14 annual report, ready to fill", "Cover letter addressed to your District Officer", "Notes from your State / District notices, where published", "Nil-report wording included"] },
 
   { id: "policy-docs", img: "img/st-laptop-docs.jpg", cat: "compliance", icon: "<i class=wi-pen aria-hidden=true></i>", name: "Policy & IC Documentation", more: "posh-policy.html",
-    price: null, quoteLabel: "Custom quote",
+    price: 5999,
     desc: "IC constitution order, policy drafting or review, notices and minutes.",
     includes: ["IC constitution order", "Policy drafting / review", "Notices and MoM formats"] },
 
   { id: "audit-cert", img: "img/st-office-desks.jpg", cat: "compliance", icon: "<i class=wi-checkc aria-hidden=true></i>", name: "Audit & Training Certification", more: "posh-audit.html",
-    price: null, quoteLabel: "Contact us",
+    price: 12999,
     desc: "Gap assessment plus training completion certificates.",
     includes: ["Compliance gap assessment", "Employee / IC training certificates", "Action plan"] },
 
@@ -87,9 +87,10 @@ window.WE_CATALOG = [
 
 /* ---------- E-LEARNING (paid, per learner) — fees are suggestions: edit freely ---------- */
   { id: "el-awareness-cert", img: "img/st-online-learner.jpg", cat: "elearning", icon: "<i class=wi-cap aria-hidden=true></i>", name: "PoSH Awareness with Certificate", more: "industries.html",
-    price: 499, unit: "per learner", badge: "Bestseller", level: "All employees · 60 min",
-    desc: "Self-paced employee course with quiz and a downloadable completion certificate.",
-    includes: ["Video lessons + case studies", "End-of-course assessment", "Completion certificate"] },
+    price: 499, unit: "per employee seat", badge: "For organisations", level: "All employees · 60 min",
+    slabs: [[10, 399], [100, 299], [500, 199]],
+    desc: "For organisations: buy a seat for each employee. WE enrols every employee, each gets a personal certificate, and WE shares a completion list with HR.",
+    includes: ["Video lessons + case studies", "End-of-course assessment", "Personal completion certificate for each employee", "Completion list for HR", "Bulk: 10–99 seats ₹399 · 100–499 ₹299 · 500+ ₹199 per seat (over 50 seats: send a group enquiry)"] },
 
   { id: "el-managers", img: "img/st-presentation.jpg", cat: "elearning", icon: "<i class=wi-brief aria-hidden=true></i>", name: "PoSH for Managers & Supervisors", more: "industries.html",
     price: 999, unit: "per learner", level: "Managers · 90 min",
