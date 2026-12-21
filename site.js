@@ -123,8 +123,9 @@
   /* ---------- cart ---------- */
   var catalog = window.WE_CATALOG || [];
   var byId = {}; catalog.forEach(function (p) { byId[p.id] = p; });
+  var ALIAS = window.WE_ALIASES || {}; function canon(id) { return ALIAS[id] && byId[ALIAS[id]] ? ALIAS[id] : id; } // merged items (Step 3.1)
   var Cart = {
-    read: function () { try { var c = JSON.parse(store.get("we_cart") || "[]"); return Array.isArray(c) ? c.filter(function (l) { return byId[l.id]; }) : []; } catch (e) { return []; } },
+    read: function () { try { var c = JSON.parse(store.get("we_cart") || "[]"), seen = {}; return Array.isArray(c) ? c.map(function (l) { if (l && l.id) l.id = canon(l.id); return l; }).filter(function (l) { if (!l || !byId[l.id] || seen[l.id]) return false; seen[l.id] = 1; return true; }) : []; } catch (e) { return []; } },
     write: function (c) { store.set("we_cart", JSON.stringify(c)); Cart.badge(); document.dispatchEvent(new Event("cartchange")); },
     add: function (id, plan, date, district) { var c = Cart.read(), l = c.find(function (x) { return x.id === id; }); if (l) { l.qty++; if (plan) l.plan = plan; if (date) l.date = date; if (district) l.district = district; } else c.push({ id: id, qty: 1, plan: plan || "", district: district || "", date: date || "" }); Cart.write(c); },
     qty: function (id, d) { var c = Cart.read(); c.forEach(function (l) { if (l.id === id) l.qty = Math.max(1, Math.min(50, l.qty + d)); }); Cart.write(c); },
@@ -162,8 +163,10 @@
       (p.plans ? '<label class="plan-pick"><span>' + esc(p.planLabel || "Payment plan") + '</span><select data-plan-for="' + esc(p.id) + '">' + p.plans.map(function (o) { return "<option>" + esc(o) + "</option>"; }).join("") + '</select></label>' : "") +
       (p.askDistrict ? '<label class="plan-pick"><span>District</span><input type="text" maxlength="60" data-district-for="' + esc(p.id) + '" placeholder="e.g. Ludhiana" value="' + esc(cartDistrict(p.id)) + '"><small>We address the format to your District Officer</small></label>' : "") +
       (p.pickDate ? '<label class="plan-pick"><span>Preferred date</span><input type="date" data-date-for="' + esc(p.id) + '" min="' + minDate() + '" value="' + esc(cartDate(p.id)) + '"><small>Choose what suits you – WE confirms the batch</small></label>' : "") +
-      (p.more && noMore !== true && !onPage(p.more) ? '<a class="more-link" href="' + esc(p.more) + '">Know more before you buy <i class=wi-ext aria-hidden=true></i></a>' : "") + '</div>' +
-      '<div class="foot">' + (p.download
+      (p.more && !p.link && noMore !== true && !onPage(p.more) ? '<a class="more-link" href="' + esc(p.more) + '">Know more before you buy <i class=wi-ext aria-hidden=true></i></a>' : "") + '</div>' +
+      '<div class="foot">' + (p.link
+        ? '<span class="pp"><b>Free</b><small>' + esc(p.unit || "") + '</small></span><a class="btn sm" href="' + esc(p.link) + '" data-free-link="' + esc(p.id) + '">' + esc(p.linkLabel || "Open") + '</a>'
+        : p.download
         ? '<span class="pp"><b>Free</b><small>' + esc(p.unit || "") + '</small></span><a class="btn sm" href="' + esc(p.download) + '" download data-free-dl="' + esc(p.id) + '">Download free</a>'
         : '<span class="pp" data-price-for="' + esc(p.id) + '">' + priceHTML(p, p.plans ? p.plans[0] : "") + '</span><button class="btn sm' + (Cart.has(p.id) ? " added" : "") + '" data-add="' + esc(p.id) + '">' + btnLabel(p, p.plans ? p.plans[0] : "") + '</button>') + '</div></article>';
   }
@@ -188,7 +191,7 @@
   });
   document.addEventListener("click", function (e) {
     var b = e.target.closest("[data-add]"); if (!b) return;
-    var id = b.getAttribute("data-add"), p = byId[id]; if (!p) return;
+    var id = canon(b.getAttribute("data-add")), p = byId[id]; if (!p) return;
     if (Cart.has(id)) { location.href = "checkout.html"; return; }
     var ps = document.querySelector('[data-plan-for="' + id + '"]'), pd = document.querySelector('[data-date-for="' + id + '"]');
     var pdi = document.querySelector('[data-district-for="' + id + '"]');

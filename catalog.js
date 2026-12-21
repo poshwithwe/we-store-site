@@ -8,17 +8,18 @@ window.WE_CATEGORIES = [
   { id: "committee",  name: "Committee Support",        icon: "<i class=wi-scale aria-hidden=true></i>" },
   { id: "compliance", name: "Compliance & Reporting",   icon: "<i class=wi-doc aria-hidden=true></i>" },
   { id: "packages",   name: "Annual Packages",          icon: "<i class=wi-box aria-hidden=true></i>" },
-  { id: "elearning",  name: "E-Learning Courses",       icon: "<i class=wi-laptop aria-hidden=true></i>" }
+  { id: "elearning",  name: "E-Learning Courses",       icon: "<i class=wi-laptop aria-hidden=true></i>" },
+  { id: "free",       name: "Free Resources",           icon: "<i class=wi-leaf aria-hidden=true></i>" }
 ];
 
 window.WE_CATALOG = [
   { id: "ic-training", img: "img/st-office-meeting.jpg", cat: "training", icon: "<i class=wi-users aria-hidden=true></i>", name: "IC Member Training", more: "ic-member-training.html",
-    price: 4999, unit: "per session", badge: "Popular",
+    price: 7499, unit: "per session", badge: "Popular",
     desc: "Capacity building for Internal Committee members.",
     includes: ["Roles and responsibilities", "Inquiry procedure", "Documentation and records"] },
 
   { id: "gender-sensitization", img: "img/st-seminar.jpg", cat: "training", icon: "<i class=wi-heart aria-hidden=true></i>", name: "Employee Gender Sensitization", more: "industries.html",
-    price: 3999, unit: "per session · up to 50 participants",
+    price: 4999, unit: "per session · up to 50 participants",
     desc: "Awareness session so employees recognise and report inappropriate conduct.",
     includes: ["What PoSH covers", "Reporting channels", "Respectful workplace behaviour"] },
 
@@ -28,14 +29,14 @@ window.WE_CATALOG = [
     includes: ["Fair process and natural justice", "Confidentiality", "Inquiry documentation"] },
 
   { id: "external-member", img: "img/st-video-call.jpg", cat: "committee", icon: "<i class=wi-laptop aria-hidden=true></i>", name: "External Member — Virtual",
-    price: 11999, unit: "per year", badge: "Pan-India", more: "external-ic-member.html", plans: ["Annual", "Half-yearly", "Quarterly", "Monthly", "Per meeting"],
-    planPrices: { "Annual": [11999, "per year · paid once"], "Half-yearly": [6000, "per half-year · ₹11,999 a year"], "Quarterly": [3000, "per quarter · ₹11,999 a year"], "Monthly": [1000, "per month · ₹11,999 a year"], "Per meeting": [null, "Fee per meeting on request"] },
+    price: 19999, unit: "per year", badge: "Pan-India", more: "external-ic-member.html", plans: ["Annual", "Half-yearly", "Quarterly", "Monthly", "Per meeting"],
+    planPrices: { "Annual": [19999, "per year · paid once"], "Half-yearly": [10000, "per half-year · ₹20,000 a year"], "Quarterly": [5000, "per quarter · ₹20,000 a year"], "Monthly": [1667, "per month · ₹20,004 a year"], "Per meeting": [null, "Fee per meeting on request"] },
     desc: "Independent External Member who joins IC meetings and inquiries online (video call).",
     includes: ["Appointment as External Member (term agreed in writing)", "IC meetings and hearings via video call", "Annual fee – pay yearly, half-yearly, quarterly or monthly; per-meeting fee on request"] },
 
   { id: "external-member-inperson", img: "img/st-office-team.jpg", cat: "committee", icon: "<i class=wi-shield aria-hidden=true></i>", name: "External Member — In-person", plans: ["Annual", "Half-yearly", "Quarterly", "Monthly", "Per meeting"], more: "external-ic-member.html",
-    price: 15999, unit: "per year",
-    planPrices: { "Annual": [15999, "per year · paid once"], "Half-yearly": [8000, "per half-year · ₹15,999 a year"], "Quarterly": [4000, "per quarter · ₹15,999 a year"], "Monthly": [1333, "per month · ₹15,999 a year"], "Per meeting": [null, "Fee per meeting on request"] },
+    price: 29999, unit: "per year + travel",
+    planPrices: { "Annual": [29999, "per year + travel · paid once"], "Half-yearly": [15000, "per half-year · ₹30,000 a year"], "Quarterly": [7500, "per quarter · ₹30,000 a year"], "Monthly": [2500, "per month · ₹30,000 a year"], "Per meeting": [null, "Fee per meeting on request"] },
     desc: "Independent External Member who attends IC meetings and inquiries at your premises.",
     includes: ["Appointment as External Member (term agreed in writing)", "On-site IC meetings and hearings", "Annual fee – pay yearly, half-yearly, quarterly or monthly; per-meeting fee on request", "Travel and stay, if any, confirmed in the quote"] },
 
@@ -49,7 +50,7 @@ window.WE_CATALOG = [
     desc: "Annual report preparation and submission guidance.",
     includes: ["Report preparation", "Submission guidance", "Record checklist"] },
 
-  { id: "annual-checklist", img: "img/st-laptop-docs.jpg", cat: "compliance", icon: "<i class=wi-clip aria-hidden=true></i>", name: "PoSH Annual Report Checklist 2026 – Free", more: "posh-annual-report-format.html",
+  { id: "annual-checklist", img: "img/st-laptop-docs.jpg", cat: "free", icon: "<i class=wi-clip aria-hidden=true></i>", name: "PoSH Annual Report Checklist 2026 – Free", more: "posh-annual-report-format.html",
     price: 0, unit: "Word file · free download", badge: "Free", download: "downloads/WE-PoSH-Annual-Report-Checklist-2026.docx",
     desc: "Step-by-step checklist to prepare, approve and submit your Internal Committee's annual report for 1 Jan – 31 Dec 2026.",
     includes: ["Records to collect and figures to reconcile", "Rule 14 contents, tick by tick", "Approval, signing and submission steps", "Section 22 / Board's report reminder"] },
@@ -70,26 +71,21 @@ window.WE_CATALOG = [
     includes: ["Compliance gap assessment", "Employee / IC training certificates", "Action plan"] },
 
   { id: "pkg-starter", img: "img/st-woman-office.jpg", cat: "packages", icon: "<i class=wi-leaf aria-hidden=true></i>", name: "Essential PoSH Starter", more: "service-areas.html",
-    price: null, quoteLabel: "Custom quote", badge: "Limited scope",
+    price: 24999, from: true, unit: "per year · up to 50 employees", badge: "Limited scope",
     desc: "For organisations that need a focused compliance foundation.",
     includes: ["Policy review discussion", "IC constitution checklist", "Basic documentation guidance"] },
 
   { id: "pkg-training", img: "img/st-trainer.jpg", cat: "packages", icon: "<i class=wi-target aria-hidden=true></i>", name: "Training & Awareness Package", more: "service-areas.html",
-    price: null, quoteLabel: "Custom quote", badge: "Most requested",
+    price: 19999, badge: "Most requested",
     desc: "For teams that want structured training support.",
     includes: ["IC capacity-building session", "Employee awareness session", "Training documentation guidance"] },
 
   { id: "pkg-partner", img: "img/st-open-office.jpg", cat: "packages", icon: "<i class=wi-heart aria-hidden=true></i>", name: "Complete PoSH Partner (Annual)", more: "corporate-enquiry.html",
-    price: null, quoteLabel: "Custom quote",
+    price: 49999, from: true, unit: "per year · up to 200 employees",
     desc: "Ongoing compliance coordination and advisory support.",
-    includes: ["IC and External Member support", "Policy and meeting documentation", "Training and annual reporting"] },
+    includes: ["IC and External Member support", "Policy and meeting documentation", "Policy, notices and records", "Training and annual reporting", "Multi-location or larger organisations: custom quote"] },
 
-  { id: "annual-management", img: "img/st-office-wide.jpg", cat: "packages", icon: "<i class=wi-building aria-hidden=true></i>", name: "Annual Compliance Management", more: "corporate-enquiry.html",
-    price: null, quoteLabel: "Custom quote",
-    desc: "End-to-end yearly support handled by WE.",
-    includes: ["Policy, notices and records", "IC coordination", "Training and reporting"] },
-
-  /* ---------- E-LEARNING (paid, per learner) — fees are suggestions: edit freely ---------- */
+/* ---------- E-LEARNING (paid, per learner) — fees are suggestions: edit freely ---------- */
   { id: "el-awareness-cert", img: "img/st-online-learner.jpg", cat: "elearning", icon: "<i class=wi-cap aria-hidden=true></i>", name: "PoSH Awareness with Certificate", more: "industries.html",
     price: 499, unit: "per learner", badge: "Bestseller", level: "All employees · 60 min",
     desc: "Self-paced employee course with quiz and a downloadable completion certificate.",
@@ -129,5 +125,39 @@ window.WE_CATALOG = [
   { id: "ttt-inperson", img: "img/st-training-room.jpg", cat: "training", icon: "<i class=wi-users aria-hidden=true></i>", name: "PoSH Train-the-Trainer — In-person", more: "train-the-trainer.html", pickDate: true,
     price: 9999, unit: "per participant · full-day classroom", badge: "New", level: "In-person batch · PAN India",
     desc: "Classroom TTT with an expert trainer – at your premises or a WE batch. Choose a date that suits you.",
-    includes: ["Full-day classroom programme with an expert trainer", "Practice teach-back with feedback", "Printed trainer kit, deck and activity material", "Assessment + TTT certificate", "Group, bulk & corporate discounts – ask us"] }
+    includes: ["Full-day classroom programme with an expert trainer", "Practice teach-back with feedback", "Printed trainer kit, deck and activity material", "Assessment + TTT certificate", "Group, bulk & corporate discounts – ask us"] },
+
+  /* ---------- FREE RESOURCES — not sold; each card opens the free page ---------- */
+  { id: "free-course-awareness", img: "img/st-online-learner.jpg", cat: "free", icon: "<i class=wi-cap aria-hidden=true></i>", name: "Free Course – PoSH Awareness for Employees", more: "learn.html?course=awareness",
+    price: 0, unit: "online · free certificate", badge: "Free", link: "learn.html?course=awareness", linkLabel: "Start free",
+    desc: "Free PoSH course with lessons, progress tracking, final assessment and certificate.",
+    includes: ["Lessons and progress tracking", "Final assessment", "Free certificate"] },
+
+  { id: "free-course-hric", img: "img/st-meeting.jpg", cat: "free", icon: "<i class=wi-scale aria-hidden=true></i>", name: "Free Course – PoSH Basics for HR & IC Members", more: "learn.html?course=hric",
+    price: 0, unit: "online · free certificate", badge: "Free", link: "learn.html?course=hric", linkLabel: "Start free",
+    desc: "Free PoSH course with lessons, progress tracking, final assessment and certificate.",
+    includes: ["Lessons and progress tracking", "Final assessment", "Free certificate"] },
+
+  { id: "free-30-point", img: "img/st-laptop-docs.jpg", cat: "free", icon: "<i class=wi-checkc aria-hidden=true></i>", name: "Free 30-Point PoSH Check", more: "assessment.html",
+    price: 0, unit: "online · no sign-up", badge: "Free", link: "assessment.html", linkLabel: "Start the check",
+    desc: "Answer 30 quick questions and see your company's PoSH Act 2013 compliance score instantly. Free, no sign-up, with clear next steps.",
+    includes: ["30 quick questions", "Instant compliance score", "Clear next steps"] },
+
+  { id: "free-ic-check", img: "img/st-office-meeting.jpg", cat: "free", icon: "<i class=wi-users aria-hidden=true></i>", name: "Free IC Composition Check", more: "ic-check.html",
+    price: 0, unit: "online · 2 minutes", badge: "Free", link: "ic-check.html", linkLabel: "Check my IC",
+    desc: "Check in 2 minutes whether your Internal Committee meets the PoSH Act, 2013.",
+    includes: ["IC composition score", "What meets the Act and what to fix"] },
+
+  { id: "free-eligibility", img: "img/st-computer.jpg", cat: "free", icon: "<i class=wi-compass aria-hidden=true></i>", name: "Free Applicability Checker", more: "eligibility.html",
+    price: 0, unit: "online · 1 minute", badge: "Free", link: "eligibility.html", linkLabel: "Check now",
+    desc: "Check in one minute whether your organisation must form an Internal Committee, appoint an External Member and file the PoSH annual report.",
+    includes: ["Does the PoSH Act apply?", "IC and External Member duties", "Annual report duty"] },
+
+  { id: "free-demo", img: "img/st-video-laptop.jpg", cat: "free", icon: "<i class=wi-laptop aria-hidden=true></i>", name: "Free Corporate PoSH Training Demo", more: "posh-training-demo/#demo",
+    price: 0, unit: "online demo", badge: "Free", link: "posh-training-demo/#demo", linkLabel: "Try the demo",
+    desc: "Try WE's corporate PoSH e-learning: training demo, employee assessment and personalised certificate.",
+    includes: ["Training demo", "Employee assessment", "Personalised demo certificate (not proof of compliance)"] }
 ];
+
+/* Old item ids that were merged (owner decision 20 Dec 2026). A saved cart or an old link with the old id uses the new one. */
+window.WE_ALIASES = { "annual-management": "pkg-partner" };
