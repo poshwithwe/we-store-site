@@ -10,30 +10,43 @@
 </div></section></main>
 <script>
 window.addEventListener("load", function () {
-  var C = window.WE_CONFIG || {}, box = document.getElementById("payStatus");
-  var id = (new URLSearchParams(location.search).get("order_id") || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 45);
-  function show(h) { box.innerHTML = h; }
+  var C = window.WE_CONFIG || {}, box = document.getElementById("payStatus"), q = new URLSearchParams(location.search);
+  var id = (q.get("order_id") || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 45);
+  var ref = (q.get("r") || "").replace(/[^A-Za-z0-9-]/g, "").slice(0, 40), tok = (q.get("t") || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40);
+  function show(h) { box.innerHTML = h; wire(); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function money(n) { return "₹" + Number(n).toLocaleString("en-IN", { maximumFractionDigits: 2 }); }
-  if (!id || !C.enquiryUrl) { show('<h1 style="margin:0 0 10px">Payment status</h1><p>We could not find an order number in this link.</p><p><a class="btn" href="checkout.html">Back to cart</a></p>'); return; }
+  function post(body) { return fetch(C.enquiryUrl, { method: "POST", headers: { "content-type": "application/json", apikey: C.enquiryKey || "" }, body: JSON.stringify(body) }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "error"); return j; }); }); }
+  var rcptBtn = (ref && tok) ? '<p><button type="button" class="btn" data-receipt>Download receipt (PDF)</button></p><p class="small" data-rmsg></p>' : "";
+  function wire() {
+    var b = box.querySelector("[data-receipt]"); if (!b) return;
+    b.onclick = function () {
+      var m = box.querySelector("[data-rmsg]"); b.disabled = true; m.textContent = "Preparing your receipt…";
+      post({ pay: "receipt", reference: ref, t: tok }).then(function (o) {
+        var bin = atob(o.pdf), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        var url = URL.createObjectURL(new Blob([u8], { type: "application/pdf" })), a = document.createElement("a");
+        a.href = url; a.download = o.filename || "WE-receipt.pdf"; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 4000); b.disabled = false; m.textContent = "";
+      }).catch(function (e) { b.disabled = false; m.textContent = (e && e.message) || "The receipt could not be downloaded."; });
+    };
+  }
+  if (!C.enquiryUrl || (!id && !(ref && tok))) { show('<h1 style="margin:0 0 10px">Payment status</h1><p>We could not find an order number in this link.</p><p><a class="btn" href="checkout.html">Back to cart</a></p>'); return; }
+  if (!id) { show('<h1 style="margin:0 0 10px">Payment receipt</h1><p>Order <span class="refid">' + esc(ref) + '</span></p>' + rcptBtn); return; }
   var tries = 0;
   function check() {
-    fetch(C.enquiryUrl, { method: "POST", headers: { "content-type": "application/json", apikey: C.enquiryKey || "" }, body: JSON.stringify({ pay: "status", order_id: id }) })
-      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "error"); return j; }); })
-      .then(function (o) {
-        var test = o.env !== "production" ? '<p class="pill" style="display:inline-block">TEST MODE · no real money</p>' : "";
-        if (o.status === "PAID") {
-          try { localStorage.removeItem("we_cart"); } catch (e) {}
-          show(test + '<div class="tickbig">✓</div><h1 style="margin:0 0 10px">Payment received</h1><p>We have received ' + esc(money(o.amount)) + '.</p><p>Order <span class="refid">' + esc(o.reference || o.order_id) + '</span></p><p class="small">WE will confirm by email within 1 working day. Please keep this reference.</p><p><a class="btn" href="index.html">Back to home</a></p>');
-        } else if (o.status === "ACTIVE" && tries < 4) {
-          tries++; show(test + '<h1 style="margin:0 0 10px">Confirming your payment…</h1><p class="small">This can take a few seconds.</p>'); setTimeout(check, 4000);
-        } else if (o.status === "ACTIVE") {
-          show(test + '<h1 style="margin:0 0 10px">Payment not completed</h1><p>We have not received a payment for order <span class="refid">' + esc(o.reference || o.order_id) + '</span>.</p><p class="small">If money left your account, it will either reach WE or go back to you automatically. Write to us with this reference if you need help.</p><p><a class="btn" href="checkout.html">Back to cart</a> <a class="btn ghost" href="pay.html">Pay by QR</a></p>');
-        } else {
-          show(test + '<h1 style="margin:0 0 10px">Payment not completed</h1><p>This payment link has ended (' + esc(String(o.status || "").toLowerCase()) + '). No money was taken for it.</p><p><a class="btn" href="checkout.html">Back to cart</a> <a class="btn ghost" href="pay.html">Pay by QR</a></p>');
-        }
-      })
-      .catch(function () { show('<h1 style="margin:0 0 10px">We could not check the payment</h1><p>Please refresh this page in a minute, or write to us with order number <span class="refid">' + esc(id) + '</span>.</p>'); });
+    post({ pay: "status", order_id: id }).then(function (o) {
+      var test = o.env !== "production" ? '<p class="pill" style="display:inline-block">TEST MODE · no real money</p>' : "";
+      if (o.status === "PAID") {
+        try { localStorage.removeItem("we_cart"); } catch (e) {}
+        show(test + '<div class="tickbig">✓</div><h1 style="margin:0 0 10px">Payment received</h1><p>We have received ' + esc(money(o.amount)) + '.</p><p>Order <span class="refid">' + esc(o.reference || o.order_id) + '</span>' + (o.receipt_no ? '<br><span class="small">Receipt ' + esc(o.receipt_no) + '</span>' : '') + '</p>' + (o.receipt_no ? rcptBtn : '') + '<p class="small">Your receipt is also sent by email. WE will confirm the next steps within 1 working day.</p><p><a class="btn ghost" href="index.html">Back to home</a></p>');
+      } else if (o.status === "ACTIVE" && tries < 4) {
+        tries++; show(test + '<h1 style="margin:0 0 10px">Confirming your payment…</h1><p class="small">This can take a few seconds.</p>'); setTimeout(check, 4000);
+      } else if (o.status === "ACTIVE") {
+        show(test + '<h1 style="margin:0 0 10px">Payment not completed</h1><p>We have not received a payment for order <span class="refid">' + esc(o.reference || o.order_id) + '</span>.</p><p class="small">If money left your account, it will either reach WE or go back to you automatically. Write to us with this reference if you need help.</p><p><a class="btn" href="checkout.html">Back to cart</a> <a class="btn ghost" href="pay.html">Pay by QR</a></p>');
+      } else {
+        show(test + '<h1 style="margin:0 0 10px">Payment not completed</h1><p>This payment attempt has ended (' + esc(String(o.status || "").toLowerCase()) + '). No money was taken for it.</p><p><a class="btn" href="checkout.html">Back to cart</a> <a class="btn ghost" href="pay.html">Pay by QR</a></p>');
+      }
+    }).catch(function () { show('<h1 style="margin:0 0 10px">We could not check the payment</h1><p>Please refresh this page in a minute, or write to us with order number <span class="refid">' + esc(id) + '</span>.</p>'); });
   }
   check();
 });
