@@ -16,8 +16,8 @@ window.addEventListener("load", function () {
   function post(a) { return fetch(C.enquiryUrl, { method: "POST", headers: { "content-type": "application/json", apikey: C.enquiryKey || "" }, body: JSON.stringify({ unsub: a, e: e, t: t }) }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "Please try again."); return j; }); }); }
   function show(stopped) {
     box.innerHTML = stopped
-      ? '<h1 style="margin:0 0 10px">Reminders stopped</h1><p>We will not send payment or renewal reminder emails to <b>' + esc(e) + '</b>.</p><p class="small">You will still get receipts and replies to your own requests.</p><p><button type="button" class="btn ghost" data-a="resume">Start reminders again</button></p>'
-      : '<h1 style="margin:0 0 10px">Email reminders</h1><p>Reminders for unpaid orders and service renewals go to <b>' + esc(e) + '</b>.</p><p><button type="button" class="btn" data-a="stop">Stop these reminders</button></p>';
+      ? '<h1 style="margin:0 0 10px">Reminders stopped</h1><p>We will not send reminder or update emails to <b>' + esc(e) + '</b>.</p><p class="small">You will still get receipts and replies to your own requests.</p><p><button type="button" class="btn ghost" data-a="resume">Start reminders again</button></p>'
+      : '<h1 style="margin:0 0 10px">Email reminders</h1><p>Reminders (unpaid orders, renewals) and any PoSH updates you asked for go to <b>' + esc(e) + '</b>.</p><p><button type="button" class="btn" data-a="stop">Stop these emails</button></p>';
     var b = box.querySelector("[data-a]");
     b.onclick = function () { b.disabled = true; post(b.dataset.a).then(function (j) { show(j.stopped); }).catch(function (x) { b.disabled = false; box.insertAdjacentHTML("beforeend", '<p class="small" role="alert">' + esc(x.message) + '</p>'); }); };
   }
