@@ -367,6 +367,7 @@
         x.save(); if ("letterSpacing" in x) x.letterSpacing = "4px"; txt("CERTIFICATE OF COMPLETION", W / 2, top - 42, "700 11px Inter, Arial", ice); x.restore();
         var isFree = !!COURSES[c.courseId];
         if (isFree) { x.font = "700 9px Inter, Arial"; var tw = x.measureText("FREE COURSE").width + 26, tx = W - 62 - tw; x.fillStyle = pink; x.fillRect(tx, Y(H - 74 + 22), tw, 22); txt("FREE COURSE", tx + 13, H - 74 + 7, "700 9px Inter, Arial", "#fff", "left"); }
+        if (isFree) { var vt = c.liVerified ? "VERIFIED" : "VERIFICATION PENDING"; x.font = "700 9px Inter, Arial"; var vw = x.measureText(vt).width + 26; x.fillStyle = c.liVerified ? "#1f9966" : "#546980"; x.fillRect(62, Y(H - 74 + 22), vw, 22); txt(vt, 62 + 13, H - 74 + 7, "700 9px Inter, Arial", "#fff", "left"); }
         txt("This certifies that", W / 2, top - 66, "italic 400 13px Georgia, serif", lav);
         txt(c.name, W / 2, top - 106, fit(c.name, "700", 40, "'Playfair Display', Georgia, serif", 620), "#fff");
         x.strokeStyle = ice; x.lineWidth = 0.8; x.beginPath(); x.moveTo(251, Y(top - 120)); x.lineTo(591, Y(top - 120)); x.stroke();
@@ -424,7 +425,8 @@
       var d = new Date(c.date + "T00:00:00");
       var liAdd = "https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=" + encodeURIComponent(c.course) + "&organizationName=" + encodeURIComponent("WE - Women Empowerment at Workplace") +
         "&issueYear=" + d.getFullYear() + "&issueMonth=" + (d.getMonth() + 1) + "&certUrl=" + encodeURIComponent(url) + "&certId=" + encodeURIComponent(c.id);
-      var badge = server ? (revoked ? '<span class="verify-pill bad">✗ Revoked by WE</span>' : '<span class="verify-pill ok">✓ Verified WE certificate</span>') : '<span class="verify-pill warn">Saved in this browser only — not verified with WE</span>';
+      var pill = function () { return server ? (revoked ? '<span class="verify-pill bad">✗ Revoked by WE</span>' : (!free || c.liVerified) ? '<span class="verify-pill ok">✓ Verified WE certificate</span>' : '<span class="verify-pill warn">Issued by WE · verification pending – the learner has not completed the LinkedIn step yet</span>') : '<span class="verify-pill warn">Saved in this browser only — not verified with WE</span>'; };
+      var badge = '<span id="vPill">' + pill() + '</span>';
       cw.innerHTML =
         '<section class="cert-hero"><div class="ch-ico"><i class=wi-cap aria-hidden=true></i></div><div class="ch-eyebrow">' + (free ? "FREE POSH COURSE" : "WE CERTIFIED COURSE") + '</div>' +
         '<h1>' + esc(c.name) + '’s ' + esc(c.course) + ' certificate</h1>' +
@@ -434,7 +436,7 @@
         '<div class="cert-frame"><img id="certImg" alt="Certificate of completion for ' + esc(c.name) + '"/></div>' +
         '<div class="cert-facts"><div><small>AWARDED TO</small><b>' + esc(c.name) + '</b></div><div><small>COURSE</small><b>' + esc(c.course) + '</b></div><div><small>SCORE</small><b>' + (c.score != null ? c.score + '%' : '—') + '</b></div><div><small>AWARDED ON</small><b>' + esc(fmtDate(c.date)) + '</b></div><div><small>CREDENTIAL ID</small><b>' + esc(c.id) + '</b></div></div>' +
         '<div class="cert-actions">' +
-          (revoked ? '' : '<button class="ca primary" id="liPost" type="button">Post your certificate on LinkedIn</button><a class="ca" target="_blank" rel="noopener" href="' + esc(liAdd) + '">Add to LinkedIn profile</a>' +
+          (revoked ? '' : '<button class="ca primary" id="liPost" type="button">' + (free && server && !c.liVerified ? 'Verify &amp; post on LinkedIn' : 'Post your certificate on LinkedIn') + '</button><a class="ca" target="_blank" rel="noopener" href="' + esc(liAdd) + '">Add to LinkedIn profile</a>' +
           '<a class="ca" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=' + encodeURIComponent(shareText) + '&url=' + encodeURIComponent(url) + '">Share on X</a>' +
           '<a class="ca" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(shareText + " " + url) + '">Share on WhatsApp</a>') +
           '<button class="ca" id="copyLink" type="button">Copy link</button><button class="ca" id="dlPng" type="button">Download image</button>' +
@@ -448,38 +450,38 @@
       // LinkedIn first (owner request 22 Dec 2026): the learner who earned this certificate (same student login) sees a popup
       // asking for their LinkedIn profile link and to post the certificate. Never required – "Maybe later" goes straight to the certificate.
       var sess = get(SK, null), liDone = function (u) { var t = $(".cert-tip"); if (t) t.innerHTML = '<b>✓ Shared on LinkedIn.</b> Thank you! WE can see your post on <a target="_blank" rel="noopener" href="' + esc(u) + '">your profile</a>.'; };
+      var markVerified = function (then) { if (c.liVerified) { if (then) then(); return; } c.liVerified = true; var vp = $("#vPill"); if (vp) vp.innerHTML = pill(); draw(c, !!server, function (cv) { cvRef = cv; $("#certImg").src = cv.toDataURL("image/png"); if (then) then(); }); };
       var postLinkedIn = function () { if ($("#liPost")) $("#liPost").click(); };
       var liPopup = function () {
         var old = $("#liPop"); if (old) old.remove();
         var bd = document.createElement("div"); bd.className = "wx-backdrop sa-pop li-pop"; bd.id = "liPop";
         bd.innerHTML = '<div class="wx-modal" role="dialog" aria-modal="true" aria-labelledby="liTitle"><button class="wx-close" type="button" aria-label="Close">×</button><div class="sa-body">' +
-          '<span class="eyebrow">CONGRATULATIONS, ' + esc(first.toUpperCase()) + '</span><h2 id="liTitle">Share your certificate on LinkedIn</h2>' +
-          '<p>Show your PoSH certificate to your network. Paste the link to your LinkedIn profile, then press <b>Post on LinkedIn</b>. Your certificate picture is ready to add to the post.</p>' +
+          '<span class="eyebrow">CONGRATULATIONS, ' + esc(first.toUpperCase()) + '</span><h2 id="liTitle">Verify your certificate on LinkedIn</h2>' +
+          '<p>To verify your certificate, post it on LinkedIn. Paste the link to your LinkedIn profile, then press <b>Verify &amp; post on LinkedIn</b>. Your certificate picture is ready to add to the post.</p>' +
           '<form id="liForm" novalidate><label for="liUrl" class="li-lbl">Your LinkedIn profile link</label><input id="liUrl" type="url" inputmode="url" autocomplete="url" placeholder="https://www.linkedin.com/in/your-name" maxlength="300"/>' +
           '<p class="small li-help">On LinkedIn: open your profile and copy the address from the browser (it has <b>/in/</b> in it).</p>' +
           '<div class="lms-msg bad" id="liMsg" hidden></div>' +
-          '<button class="btn gold block" type="submit">Post on LinkedIn</button></form>' +
-          '<button type="button" class="linkbtn li-later">Maybe later – view and download my certificate</button></div></div>';
+          '<button class="btn gold block" type="submit">Verify &amp; post on LinkedIn</button></form>' +
+          '<p class="small li-help" style="margin-top:12px">Your certificate shows <b>VERIFIED</b> after this step. Anyone who scans its QR code sees the same.</p></div></div>';
         document.body.appendChild(bd);
         var close = function () { bd.remove(); document.removeEventListener("keydown", esck); };
         var esck = function (e) { if (e.key === "Escape") close(); };
         document.addEventListener("keydown", esck);
-        $(".wx-close", bd).onclick = close; $(".li-later", bd).onclick = close;
+        $(".wx-close", bd).onclick = close;
         bd.addEventListener("click", function (e) { if (e.target === bd) close(); });
         $("#liForm").onsubmit = function (e) {
           e.preventDefault(); var m = $("#liMsg"), b = $("#liForm button"), v = $("#liUrl").value.trim();
           if (!/linkedin\.com\/in\/[A-Za-z0-9\-_%.]{3,}/i.test(v)) { m.hidden = false; m.textContent = "Please paste the link to your LinkedIn profile, like https://www.linkedin.com/in/your-name"; $("#liUrl").focus(); return; }
           b.disabled = true; b.textContent = "Saving…";
           api("linkedin_share", { id: c.id, session: sess.session, profile_url: v }).then(function (j) {
-            put("we_li_" + c.id, j.linkedin_url); close(); liDone(j.linkedin_url); postLinkedIn(); if (window.WE_TRACK) window.WE_TRACK("cert-linkedin");
-          }).catch(function (er) { b.disabled = false; b.textContent = "Post on LinkedIn"; m.hidden = false; m.textContent = er.offline ? "Could not reach WE. Please try again." : er.message; });
+            put("we_li_" + c.id, j.linkedin_url); close(); liDone(j.linkedin_url); markVerified(postLinkedIn);   // the posted picture already shows VERIFIED if (window.WE_TRACK) window.WE_TRACK("cert-linkedin");
+          }).catch(function (er) { b.disabled = false; b.innerHTML = "Verify &amp; post on LinkedIn"; m.hidden = false; m.textContent = er.offline ? "Could not reach WE. Please try again." : er.message; });
         };
         setTimeout(function () { var i = $("#liUrl"); if (i) i.focus(); }, 50);
       };
       if (server && !revoked && sess && sess.session) {
-        if (get("we_li_" + c.id, null)) liDone(get("we_li_" + c.id, null));
-        else api("linkedin_share", { id: c.id, session: sess.session, status_only: true }).then(function (j) {
-          if (j.linkedin_url) { put("we_li_" + c.id, j.linkedin_url); liDone(j.linkedin_url); } else liPopup();
+        api("linkedin_share", { id: c.id, session: sess.session, status_only: true }).then(function (j) {
+          if (j.linkedin_url) { put("we_li_" + c.id, j.linkedin_url); markVerified(); liDone(j.linkedin_url); } else liPopup();
         }).catch(function () { /* not this learner's certificate, or signed out: no popup */ });
         var lp = $("#liPost"); if (lp) lp.addEventListener("click", function (e) { if (!get("we_li_" + c.id, null)) { e.stopImmediatePropagation(); liPopup(); } }, true);
       }
@@ -522,7 +524,7 @@
           '<p class="small">This reference was issued by WE for its corporate e-learning demo. It is not evidence of full statutory PoSH training. <a href="/posh-training-demo/">Try the corporate demo →</a></p></div>';
         return;
       }
-      show({ id: s.id, name: s.learner_name, org: s.organisation, course: s.course_title, courseId: s.course_id, score: s.score, date: s.completed_on, status: s.status }, s);
+      show({ id: s.id, name: s.learner_name, org: s.organisation, course: s.course_title, courseId: s.course_id, score: s.score, date: s.completed_on, status: s.status, liVerified: !!s.linkedin_verified }, s);
     }).catch(function (err) {
       if (local) show({ id: local.id, name: local.name, org: local.org, course: local.course, courseId: local.courseId, score: local.score, date: local.date }, null);
       else lookupForm(err.offline ? "Could not reach WE to verify this certificate. Please try again later." : "No certificate with ID <b>" + esc(id) + "</b> was issued by WE. Please check the ID, or email " + esc(C.email || "info@poshwithwe.com") + ".");
