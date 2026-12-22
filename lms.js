@@ -122,6 +122,13 @@
   if (root) {
     var cid = qs.get("course") || "awareness", course = COURSES[cid];
     if (!course) { root.innerHTML = '<div class="empty"><h3>Course not found</h3><p><a href="elearning.html">Back to e-learning</a></p></div>'; return; }
+    if (!$("#lmsFocusCss")) { var fcss = document.createElement("style"); fcss.id = "lmsFocusCss";
+      fcss.textContent = "html.lms-focus .wx-topbar,html.lms-focus .wx-header,html.lms-focus .wx-footer,html.lms-focus .wx-float,html.lms-focus .wx-mnav,html.lms-focus .wx-cd,html.lms-focus .crumbs,html.lms-focus .lms-hide-focus{display:none!important}" +
+        "html.lms-focus body{padding:0!important;background:#f4f8fc}html.lms-focus #lms{max-width:1280px;margin:0 auto;padding:0 14px 30px}html.lms-focus section.section{padding-top:0!important}" +
+        ".lms-focusbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:10px 14px;margin:0 -14px 14px;background:#fff;border-bottom:1px solid #dbe7f1;box-shadow:0 4px 18px rgba(8,28,59,.06)}" +
+        ".lfb-brand{display:flex;align-items:center;gap:10px;font-weight:700;color:#0b2a4a;text-decoration:none;min-width:0;flex:1}.lfb-brand span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lfb-brand img{border-radius:50%;flex:none}" +
+        ".lfb-who{font-size:13px;color:#4f5d68;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}@media(max-width:700px){.lfb-who{display:none}.lms-focusbar .btn{padding:8px 10px;font-size:13px}}";
+      document.head.appendChild(fcss); }
     var KEY = "we_lms_" + cid;
     var st = get(KEY, { learner: null, done: [], passed: false, best: 0, attempts: 0, cert: null });
     var N = course.lessons.length, view = null;
@@ -144,7 +151,10 @@
       }).join("");
       var quizLocked = st.done.length < N;
       items += '<button class="lms-item quiz' + (view === "quiz" ? " on" : "") + (st.passed ? " done" : "") + '"' + (quizLocked ? " disabled" : "") + ' data-go="quiz"><span class="dot">' + (st.passed ? "✓" : "<i class=wi-star aria-hidden=true></i>") + '</span><span>Final assessment <small>(' + course.quiz.length + ' questions · pass ' + PASS + '%)</small></span></button>';
-      root.innerHTML = '<div class="lms"><aside class="lms-side"><div class="lms-course"><span class="lms-ico">' + course.icon + '</span><div><b>' + esc(course.title) + '</b><small>' + esc(course.audience) + ' · ' + esc(course.duration) + '</small></div></div>' +
+      var fx = session();   // focus mode (owner request 22 Dec 2026): signed in → course fills the screen, site menus hidden
+      document.documentElement.classList.toggle("lms-focus", !!fx);
+      var bar = fx ? '<div class="lms-focusbar"><a class="lfb-brand" href="elearning.html" title="WE e-learning"><img src="we-logo.png" alt="WE" width="34" height="34"/><span>' + esc(course.title) + '</span></a><span class="lfb-who">' + esc(fx.email || "") + '</span><a class="btn ghost sm" href="elearning.html" id="lmsExit">Exit course</a><button type="button" class="btn ghost sm" id="lmsOut">Log out</button></div>' : '';
+      root.innerHTML = bar + '<div class="lms"><aside class="lms-side"><div class="lms-course"><span class="lms-ico">' + course.icon + '</span><div><b>' + esc(course.title) + '</b><small>' + esc(course.audience) + ' · ' + esc(course.duration) + '</small></div></div>' +
         '<div class="lms-prog"><div class="lms-prog-top"><span>Your progress</span><b>' + p + '%</b></div><div class="lms-bar"><i style="width:' + p + '%"></i></div>' + (st.learner ? '<small>Learner: ' + esc(st.learner.name) + '</small>' : '') + '</div>' +
         '<nav class="lms-list">' + items + '</nav>' + (st.cert ? '<a class="btn gold block" href="' + certUrl(st.cert) + '"><i class=wi-cap aria-hidden=true></i> View certificate</a>' : '') + '</aside>' +
         '<section class="lms-main">' + inner + '</section></div>';
@@ -188,6 +198,7 @@
         '<div class="sa-start"><div><b>' + (x ? "Signed in as " + esc(x.email) : "Student login needed") + '</b><p class="small">' + (x ? "Your progress, certificate and coupons are saved to this login." : "Create your free student login once – then use it for every WE course, your certificates and discount coupons.") + '</p></div>' +
         '<button class="btn gold" type="button" id="saStart">' + (x ? "Start course →" : "Create login &amp; start →") + '</button></div>' +
         (x ? '' : '<p class="small" style="margin-top:10px">Already have a student login? <button type="button" class="linkbtn" id="saHave">Sign in</button></p>') + '</div>');
+      document.documentElement.classList.remove("lms-focus"); var fb = $(".lms-focusbar", root); if (fb) fb.remove();
       $("#saStart").onclick = function () { openCourse(); };
       var h = $("#saHave"); if (h) h.onclick = function () { put(SK + "_seen", true); askLogin(false); };
     };
@@ -278,6 +289,13 @@
       shell('<div class="lms-card center"><div class="result-ring"><b>' + (st.best || 100) + '%</b><small>passed</small></div><h1 class="lms-title">Course completed</h1><p>Well done, ' + esc(st.learner.name) + '. You can revisit any lesson from the menu.</p><p><span class="refid">' + esc(st.cert) + '</span></p>' + couponBox() + '<div class="btns" style="justify-content:center"><a class="btn gold" href="' + certUrl(st.cert) + '"><i class=wi-cap aria-hidden=true></i> View certificate</a><a class="btn ghost" href="elearning.html#paid">Explore certified courses</a></div></div>');
     };
     var quizListen = false;
+    root.addEventListener("click", function (e) {   // Log out from inside the course
+      if (!e.target.closest("#lmsOut")) return;
+      var x = session(); api("logout", { session: x && x.session }).catch(function () {});
+      put(SK, null); st.token = null; st.sessionEmail = null; save();
+      document.documentElement.classList.remove("lms-focus"); renderStart("You are logged out. Sign in again to continue your course.");
+      window.scrollTo({ top: 0 });
+    });
     root.addEventListener("click", function (e) {
       var b = e.target.closest("[data-go]"); if (!b || b.disabled) return;
       var g = b.getAttribute("data-go");
@@ -292,6 +310,10 @@
   /* ================= CERTIFICATE + PUBLIC VERIFICATION ================= */
   var cw = $("#cert");
   if (cw) {
+    if (!$("#liPopCss")) { var lcss = document.createElement("style"); lcss.id = "liPopCss";
+      lcss.textContent = ".li-pop .li-lbl{display:block;font-weight:700;color:#0b2a4a;margin:14px 0 6px}.li-pop #liUrl{width:100%;box-sizing:border-box;font:inherit;padding:12px;border:1px solid #bcd0e0;border-radius:10px;min-height:46px}" +
+        ".li-pop .li-help{margin:6px 0 12px;color:#4f5d68}.li-pop .li-later{display:block;margin:14px auto 0;font-size:14px}.li-pop .lms-msg{margin:0 0 10px}";
+      document.head.appendChild(lcss); }
     var id = (qs.get("id") || location.hash.replace(/^#/, "") || "").trim().toUpperCase();
     var verifyUrl = function (cid) { return "https://store.poshwithwe.com/certificate?id=" + encodeURIComponent(cid); };
     var LINE = { awareness: "Prevention of Sexual Harassment of Women at Workplace Act, 2013 – rights, reporting and respectful conduct", hric: "PoSH Act, 2013 – Internal Committee duties, timelines and inquiry basics" };
@@ -322,66 +344,79 @@
     }
     var local = (get("we_certs", {}) || {})[id];
 
-    // Certificate artwork (same design as the PDF): deep purple, gold, WE logo, QR to this page.
+    // Certificate artwork – same as the PDF (Design C "Crystal Globe", Glacier Luxe): crystal globe + glass waves picture,
+    // ice-blue frame, WE logo, pink FREE COURSE tag, QR to this page, WE stamp seal. Old certificates are drawn the new way too.
     var draw = function (c, verified, done) {
       var S = 2, W = 842, H = 595, cv = document.createElement("canvas"); cv.width = W * S; cv.height = H * S;
       var x = cv.getContext("2d"); x.scale(S, S);
-      var gold = "#d9ad4f", goldSoft = "#9e8042", lav = "#d1c2eb", dim = "#a899c2";
+      var ice = "#78c7e8", ocean = "#2e8cbf", lav = "#def5ff", dim = "#a8c9e3", ink = "#081c3b", pink = "#e8218c", sealC = "#145ca1";
       var Y = function (y) { return H - y; }; // PDF-style coordinates (from the bottom)
       var txt = function (t, cx, y, font, color, align) { x.font = font; x.fillStyle = color; x.textAlign = align || "center"; x.fillText(t, cx, Y(y)); };
       var fit = function (t, weight, max, family, maxW) { var z = max; x.font = weight + " " + z + "px " + family; while (z > 11 && x.measureText(t).width > maxW) { z--; x.font = weight + " " + z + "px " + family; } return weight + " " + z + "px " + family; };
-      var paint = function (logo) {
-        var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#1c0a33"); g.addColorStop(0.5, "#3b1462"); g.addColorStop(1, "#1c0a33");
-        x.fillStyle = g; x.fillRect(0, 0, W, H);
-        var rg = x.createRadialGradient(W / 2, H * 0.38, 20, W / 2, H * 0.38, 430); rg.addColorStop(0, "rgba(160,90,220,.28)"); rg.addColorStop(1, "rgba(160,90,220,0)"); x.fillStyle = rg; x.fillRect(0, 0, W, H);
-        x.strokeStyle = "rgba(140,90,190,.16)"; x.lineWidth = 0.5; for (var k = -H; k < W; k += 22) { x.beginPath(); x.moveTo(k, H); x.lineTo(k + H, 0); x.stroke(); }
-        x.strokeStyle = gold; x.lineWidth = 1.6; x.strokeRect(18, 18, W - 36, H - 36);
-        x.strokeStyle = goldSoft; x.lineWidth = 0.5; x.strokeRect(25, 25, W - 50, H - 50);
-        x.strokeStyle = gold; x.lineWidth = 3; [[18, 18, 1, 1], [W - 18, 18, -1, 1], [18, H - 18, 1, -1], [W - 18, H - 18, -1, -1]].forEach(function (p) { x.beginPath(); x.moveTo(p[0] + 46 * p[2], p[1]); x.lineTo(p[0], p[1]); x.lineTo(p[0], p[1] + 46 * p[3]); x.stroke(); });
+      var paint = function (logo, bg) {
+        if (bg) x.drawImage(bg, 0, 0, W, H);
+        else { var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#081c3b"); g.addColorStop(0.5, "#14467a"); g.addColorStop(1, "#081c3b"); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+        x.strokeStyle = ice; x.lineWidth = 1.6; x.strokeRect(18, 18, W - 36, H - 36);
+        x.strokeStyle = ocean; x.lineWidth = 0.5; x.strokeRect(25, 25, W - 50, H - 50);
+        x.strokeStyle = ice; x.lineWidth = 3; [[18, 18, 1, 1], [W - 18, 18, -1, 1], [18, H - 18, 1, -1], [W - 18, H - 18, -1, -1]].forEach(function (p) { x.beginPath(); x.moveTo(p[0] + 46 * p[2], p[1]); x.lineTo(p[0], p[1]); x.lineTo(p[0], p[1] + 46 * p[3]); x.stroke(); });
         var top = H - 66;
         if (logo) { x.beginPath(); x.arc(W / 2, Y(top - 26), 29, 0, Math.PI * 2); x.fillStyle = "#fff"; x.fill(); x.drawImage(logo, W / 2 - 25, Y(top - 1), 50, 50); }
         top -= 72;
-        txt("WE  ·  WOMEN EMPOWERMENT AT WORKPLACE", W / 2, top, "700 10px Inter, Arial", "#fff");
-        txt("Safe, respectful workplaces", W / 2, top - 13, "400 7.5px Inter, Arial", gold);
-        x.save(); if ("letterSpacing" in x) x.letterSpacing = "4px"; txt("CERTIFICATE OF COMPLETION", W / 2, top - 42, "700 11px Inter, Arial", gold); x.restore();
+        txt("WE  -  WOMEN EMPOWERMENT AT WORKPLACE", W / 2, top, "700 10px Inter, Arial", "#fff");
+        txt("Safe, respectful workplaces", W / 2, top - 13, "400 7.5px Inter, Arial", ice);
+        x.save(); if ("letterSpacing" in x) x.letterSpacing = "4px"; txt("CERTIFICATE OF COMPLETION", W / 2, top - 42, "700 11px Inter, Arial", ice); x.restore();
+        var isFree = !!COURSES[c.courseId];
+        if (isFree) { x.font = "700 9px Inter, Arial"; var tw = x.measureText("FREE COURSE").width + 26, tx = W - 62 - tw; x.fillStyle = pink; x.fillRect(tx, Y(H - 74 + 22), tw, 22); txt("FREE COURSE", tx + 13, H - 74 + 7, "700 9px Inter, Arial", "#fff", "left"); }
         txt("This certifies that", W / 2, top - 66, "italic 400 13px Georgia, serif", lav);
         txt(c.name, W / 2, top - 106, fit(c.name, "700", 40, "'Playfair Display', Georgia, serif", 620), "#fff");
-        x.strokeStyle = gold; x.lineWidth = 0.8; x.beginPath(); x.moveTo(251, Y(top - 120)); x.lineTo(591, Y(top - 120)); x.stroke();
-        var isFree = !!COURSES[c.courseId];
-        if (isFree) { x.font = "700 9px Inter, Arial"; var tw = x.measureText("FREE COURSE").width + 26, tx = W - 62 - tw; x.fillStyle = gold; x.fillRect(tx, Y(H - 74 + 22), tw, 22); txt("FREE COURSE", tx + 13, H - 74 + 7, "700 9px Inter, Arial", "#1c0a33", "left"); }
+        x.strokeStyle = ice; x.lineWidth = 0.8; x.beginPath(); x.moveTo(251, Y(top - 120)); x.lineTo(591, Y(top - 120)); x.stroke();
         txt((c.org ? "of " + c.org + ", " : "") + (isFree ? "has successfully completed the free course" : "has successfully completed"), W / 2, top - 140, "400 11px Inter, Arial", lav);
         txt(c.course, W / 2, top - 168, fit(c.course, "700", 23, "'Playfair Display', Georgia, serif", 600), "#fff");
         var line = LINE[c.courseId] || "A WE certified course on prevention of sexual harassment at the workplace (PoSH Act, 2013)";
         txt(line, W / 2, top - 186, fit(line, "400", 9, "Inter, Arial", 640), dim);
-        txt("Awarded on " + fmtDate(c.date) + (c.score != null ? "   |   Score " + c.score + "%" : ""), W / 2, top - 206, "700 10px Inter, Arial", gold);
+        txt("Awarded on " + fmtDate(c.date) + (c.score != null ? "   |   Score " + c.score + "%" : ""), W / 2, top - 206, "700 10px Inter, Arial", ice);
         var fy = 112;
-        txt("ISSUED BY", 62, fy + 30, "700 7px Inter, Arial", gold, "left");
-        txt("WE – Women Empowerment at Workplace", 62, fy + 16, "700 10px Inter, Arial", "#fff", "left");
+        txt("ISSUED BY", 62, fy + 30, "700 7px Inter, Arial", ice, "left");
+        txt("WE - Women Empowerment at Workplace", 62, fy + 16, "700 10px Inter, Arial", "#fff", "left");
         txt("PoSH compliance & training · Ludhiana, India", 62, fy + 4, "400 7.5px Inter, Arial", dim, "left");
         txt("Team WE", 62, fy - 24, "italic 700 15px 'Playfair Display', Georgia, serif", "#fff", "left");
-        x.strokeStyle = goldSoft; x.lineWidth = 0.6; x.beginPath(); x.moveTo(62, Y(fy - 30)); x.lineTo(222, Y(fy - 30)); x.stroke();
+        x.strokeStyle = ocean; x.lineWidth = 0.6; x.beginPath(); x.moveTo(62, Y(fy - 30)); x.lineTo(222, Y(fy - 30)); x.stroke();
         txt("Authorised Signatory", 62, fy - 41, "400 7.5px Inter, Arial", dim, "left");
         if (verified && window.qrcode) {
           var q = qrcode(0, "M"); q.addData(verifyUrl(c.id)); q.make(); var n = q.getModuleCount(), qs2 = 62, cell = qs2 / n, qx = W / 2 - qs2 / 2, qy = fy - 22;
-          txt("SCAN TO VERIFY", W / 2, qy + qs2 + 12, "700 6.5px Inter, Arial", gold);
-          x.fillStyle = "#fff"; x.fillRect(qx - 5, Y(qy + qs2 + 5), qs2 + 10, qs2 + 10); x.fillStyle = "#1c0a33";
+          txt("SCAN TO VERIFY", W / 2, qy + qs2 + 12, "700 6.5px Inter, Arial", ice);
+          x.fillStyle = "#fff"; x.fillRect(qx - 5, Y(qy + qs2 + 5), qs2 + 10, qs2 + 10); x.fillStyle = ink;
           for (var r = 0; r < n; r++) for (var k2 = 0; k2 < n; k2++) if (q.isDark(r, k2)) x.fillRect(qx + k2 * cell, Y(qy + qs2) + r * cell, cell + 0.2, cell + 0.2);
           txt(c.id, W / 2, qy - 16, "700 8px Inter, Arial", "#fff");
         } else txt(c.id, W / 2, fy, "700 9px Inter, Arial", "#fff");
-        var sx = W - 150, sy = fy + 6;
-        x.beginPath(); x.arc(sx, Y(sy), 40, 0, Math.PI * 2); x.fillStyle = gold; x.fill();
-        x.beginPath(); x.arc(sx, Y(sy), 35, 0, Math.PI * 2); x.fillStyle = "#33114f"; x.fill();
-        x.beginPath(); x.arc(sx, Y(sy), 31, 0, Math.PI * 2); x.strokeStyle = gold; x.lineWidth = 0.8; x.stroke();
-        txt("WE", sx, sy - 1, "700 20px Georgia, serif", "#fff"); txt("CERTIFIED", sx, sy - 13, "700 6.5px Inter, Arial", gold);
-        txt("WE Learning", sx, sy - 56, "700 8.5px Inter, Arial", "#fff"); txt("Verify with the QR code", sx, sy - 66, "400 6.5px Inter, Arial", dim);
+        // WE stamp seal (owner's seal design in Glacier blue): circular wording, WE monogram, tagline
+        var sx = W - 150, sy = fy + 6, R = 44, cy = Y(sy);
+        x.beginPath(); x.arc(sx, cy, R + 3, 0, Math.PI * 2); x.fillStyle = "#fff"; x.fill(); x.strokeStyle = ice; x.lineWidth = 1.2; x.stroke();
+        x.beginPath(); x.arc(sx, cy, R, 0, Math.PI * 2); x.strokeStyle = sealC; x.lineWidth = 2; x.stroke();
+        x.beginPath(); x.arc(sx, cy, R - 12, 0, Math.PI * 2); x.lineWidth = 1; x.stroke();
+        var arc = function (t, rr, upper) {
+          x.font = "700 5.7px Inter, Arial"; x.fillStyle = sealC; x.textAlign = "center"; x.textBaseline = "middle";
+          var ws = t.split("").map(function (ch) { return x.measureText(ch).width; }), span = ws.reduce(function (a, b) { return a + b; }, 0) / rr;
+          var a = upper ? -Math.PI / 2 - span / 2 : Math.PI / 2 + span / 2;
+          t.split("").forEach(function (ch, i2) { var da = ws[i2] / rr, mid = upper ? a + da / 2 : a - da / 2;
+            x.save(); x.translate(sx + rr * Math.cos(mid), cy + rr * Math.sin(mid)); x.rotate(upper ? mid + Math.PI / 2 : mid - Math.PI / 2); x.fillText(ch, 0, 0); x.restore();
+            a = upper ? a + da : a - da; });
+          x.textBaseline = "alphabetic";
+        };
+        arc("WE - WOMEN EMPOWERMENT", R - 6, true); arc("AT WORKPLACE - SINCE 2021", R - 6, false);
+        [-1, 1].forEach(function (dx) { var px = sx + dx * (R - 6), r1 = 3.2, r2 = 1.3; x.beginPath(); for (var k = 0; k < 10; k++) { var an = -Math.PI / 2 + k * Math.PI / 5, rad = k % 2 ? r2 : r1; x.lineTo(px + rad * Math.cos(an), cy + rad * Math.sin(an)); } x.closePath(); x.fillStyle = sealC; x.fill(); });
+        txt("WE", sx, sy + 1, "700 22px Georgia, serif", sealC);
+        x.strokeStyle = sealC; x.lineWidth = 0.6; x.beginPath(); x.moveTo(sx - 17, Y(sy - 3)); x.lineTo(sx + 17, Y(sy - 3)); x.stroke();
+        txt("Empowering Women,", sx, sy - 10, "700 4.3px Inter, Arial", sealC); txt("Transforming Workplaces", sx, sy - 15.5, "700 4.3px Inter, Arial", sealC);
+        txt("WE Learning", sx, sy - 61, "700 8.5px Inter, Arial", "#fff"); txt("Verify with the QR code", sx, sy - 71, "400 6.5px Inter, Arial", dim);
         txt("Certificate of completion for WE's " + (COURSES[c.courseId] ? "free " : "") + (c.score != null ? "course and final assessment (pass mark " + PASS + "%)" : "course") + ". Check it at " + verifyUrl(c.id).replace("https://", ""), W / 2, 38, "400 6.5px Inter, Arial", dim);
         if (c.status === "revoked") txt("REVOKED", W / 2, H / 2, "800 80px Inter, Arial", "rgba(240,70,90,.85)");
         done(cv);
       };
-      var go = function () { var l = new Image(); l.onload = function () { paint(l); }; l.onerror = function () { paint(null); }; l.src = "we-logo.png"; };
+      var load = function (src) { return new Promise(function (res) { var im = new Image(); im.onload = function () { res(im); }; im.onerror = function () { res(null); }; im.src = src; }); };
+      var go = function () { Promise.all([load("we-logo.png"), load("img/glacier/certificate-bg.jpg")]).then(function (a) { paint(a[0], a[1]); }); };
       (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(go);
     };
-
     var show = function (c, server) {
       var revoked = server && server.status === "revoked", course = COURSES[c.courseId], free = !!course;
       var first = c.name.split(" ")[0], url = server ? verifyUrl(c.id) : location.href;
@@ -410,6 +445,44 @@
         '<p class="small"><a href="elearning.html">Take the free PoSH course yourself →</a></p></div>';
       var cvRef = null;
       draw(c, !!server, function (cv) { cvRef = cv; $("#certImg").src = cv.toDataURL("image/png"); });
+      // LinkedIn first (owner request 22 Dec 2026): the learner who earned this certificate (same student login) sees a popup
+      // asking for their LinkedIn profile link and to post the certificate. Never required – "Maybe later" goes straight to the certificate.
+      var sess = get(SK, null), liDone = function (u) { var t = $(".cert-tip"); if (t) t.innerHTML = '<b>✓ Shared on LinkedIn.</b> Thank you! WE can see your post on <a target="_blank" rel="noopener" href="' + esc(u) + '">your profile</a>.'; };
+      var postLinkedIn = function () { if ($("#liPost")) $("#liPost").click(); };
+      var liPopup = function () {
+        var old = $("#liPop"); if (old) old.remove();
+        var bd = document.createElement("div"); bd.className = "wx-backdrop sa-pop li-pop"; bd.id = "liPop";
+        bd.innerHTML = '<div class="wx-modal" role="dialog" aria-modal="true" aria-labelledby="liTitle"><button class="wx-close" type="button" aria-label="Close">×</button><div class="sa-body">' +
+          '<span class="eyebrow">CONGRATULATIONS, ' + esc(first.toUpperCase()) + '</span><h2 id="liTitle">Share your certificate on LinkedIn</h2>' +
+          '<p>Show your PoSH certificate to your network. Paste the link to your LinkedIn profile, then press <b>Post on LinkedIn</b>. Your certificate picture is ready to add to the post.</p>' +
+          '<form id="liForm" novalidate><label for="liUrl" class="li-lbl">Your LinkedIn profile link</label><input id="liUrl" type="url" inputmode="url" autocomplete="url" placeholder="https://www.linkedin.com/in/your-name" maxlength="300"/>' +
+          '<p class="small li-help">On LinkedIn: open your profile and copy the address from the browser (it has <b>/in/</b> in it).</p>' +
+          '<div class="lms-msg bad" id="liMsg" hidden></div>' +
+          '<button class="btn gold block" type="submit">Post on LinkedIn</button></form>' +
+          '<button type="button" class="linkbtn li-later">Maybe later – view and download my certificate</button></div></div>';
+        document.body.appendChild(bd);
+        var close = function () { bd.remove(); document.removeEventListener("keydown", esck); };
+        var esck = function (e) { if (e.key === "Escape") close(); };
+        document.addEventListener("keydown", esck);
+        $(".wx-close", bd).onclick = close; $(".li-later", bd).onclick = close;
+        bd.addEventListener("click", function (e) { if (e.target === bd) close(); });
+        $("#liForm").onsubmit = function (e) {
+          e.preventDefault(); var m = $("#liMsg"), b = $("#liForm button"), v = $("#liUrl").value.trim();
+          if (!/linkedin\.com\/in\/[A-Za-z0-9\-_%.]{3,}/i.test(v)) { m.hidden = false; m.textContent = "Please paste the link to your LinkedIn profile, like https://www.linkedin.com/in/your-name"; $("#liUrl").focus(); return; }
+          b.disabled = true; b.textContent = "Saving…";
+          api("linkedin_share", { id: c.id, session: sess.session, profile_url: v }).then(function (j) {
+            put("we_li_" + c.id, j.linkedin_url); close(); liDone(j.linkedin_url); postLinkedIn(); if (window.WE_TRACK) window.WE_TRACK("cert-linkedin");
+          }).catch(function (er) { b.disabled = false; b.textContent = "Post on LinkedIn"; m.hidden = false; m.textContent = er.offline ? "Could not reach WE. Please try again." : er.message; });
+        };
+        setTimeout(function () { var i = $("#liUrl"); if (i) i.focus(); }, 50);
+      };
+      if (server && !revoked && sess && sess.session) {
+        if (get("we_li_" + c.id, null)) liDone(get("we_li_" + c.id, null));
+        else api("linkedin_share", { id: c.id, session: sess.session, status_only: true }).then(function (j) {
+          if (j.linkedin_url) { put("we_li_" + c.id, j.linkedin_url); liDone(j.linkedin_url); } else liPopup();
+        }).catch(function () { /* not this learner's certificate, or signed out: no popup */ });
+        var lp = $("#liPost"); if (lp) lp.addEventListener("click", function (e) { if (!get("we_li_" + c.id, null)) { e.stopImmediatePropagation(); liPopup(); } }, true);
+      }
       var pngBlob = function () { return new Promise(function (res) { cvRef.toBlob(res, "image/png"); }); };
       var dlBlob = function (blob, name) { var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
       $("#dlPng").addEventListener("click", function () { if (cvRef) pngBlob().then(function (b) { dlBlob(b, c.id + ".png"); }); });
