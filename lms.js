@@ -309,7 +309,7 @@
       if (st.learner && st.learner.email && String(st.learner.email).toLowerCase() !== String(x.email || "").toLowerCase()) st = { learner: null, done: [], passed: false, best: 0, attempts: 0, cert: null };
       var go = function () {
         if (course.locked) {   // Step 8.2: lessons are sent only to a signed-in learner
-          api("course", { id: cid, session: x.session }).then(function (j) { course = normCourse(j.course); go(); }, function (err) {
+          api("course", { id: cid, session: x.session }).then(function (j) { course = normCourse(j.course); if (course.locked) { renderStart(); return; } go(); }, function (err) {
             if (err.status === 401) { put(SK, null); renderStart(); askLogin(then === "quiz"); return; }
             renderStart(err.offline ? "Could not reach WE. Please check your connection and try again." : err.message);
           });
@@ -336,14 +336,22 @@
     var renderStart = function (note) {
       view = null;
       var x = session();
-      shell('<div class="lms-card"><span class="free-tag">FREE COURSE</span><h1 class="lms-title">' + esc(course.title) + '</h1><p class="lead">' + esc(course.intro) + '</p>' +
-        '<ul class="checklist" style="margin:14px 0 22px"><li>' + N + ' short lessons with quick checks</li><li>Final assessment of ' + course.quiz.length + ' questions — pass mark ' + PASS + '%</li><li>Certificate of completion with a verification QR code, emailed to you as a PDF</li><li>Discount coupon for WE certified courses when you pass</li></ul>' +
+      var paid = course.free === false, buy = paid && !course.purchased;
+      var money = function (n) { return "₹" + Number(n || 0).toLocaleString("en-IN"); };
+      var buyUrl = "store.html?cat=elearning&q=" + encodeURIComponent(course.store_item_name || course.title);
+      shell('<div class="lms-card"><span class="free-tag' + (paid ? ' paid-tag' : '') + '">' + (paid ? "WE CERTIFIED COURSE" + (course.price ? " · " + money(course.price) : "") : "FREE COURSE") + '</span><h1 class="lms-title">' + esc(course.title) + '</h1><p class="lead">' + esc(course.intro) + '</p>' +
+        '<ul class="checklist" style="margin:14px 0 22px"><li>' + N + ' short lessons with quick checks</li><li>Final assessment of ' + course.quiz.length + ' questions — pass mark ' + PASS + '%</li><li>Certificate of completion with a verification QR code, emailed to you as a PDF</li>' + (paid ? '' : '<li>Discount coupon for WE certified courses when you pass</li>') + '</ul>' +
         (note ? '<div class="lms-msg bad">' + esc(note) + '</div>' : '') +
-        '<div class="sa-start"><div><b>' + (x ? "Signed in as " + esc(x.email) : "Student login needed") + '</b><p class="small">' + (x ? "Your progress, certificate and coupons are saved to this login." : "Create your free student login once – then use it for every WE course, your certificates and discount coupons.") + '</p></div>' +
+        (buy ? '<div class="sa-start buy-box"><div><b>This is a paid course' + (course.price ? ' – ' + money(course.price) : '') + '</b><p class="small">' +
+            (x ? 'You are signed in as ' + esc(x.email) + ', but this login has not bought the course yet. If you paid with another email address, sign in with that one. Bought it and still cannot open it? <a href="support.html">Tell us</a>.'
+               : 'After payment the course opens for the email address you pay with – sign in with that email. Already bought it? Sign in below.') + '</p></div>' +
+            '<a class="btn gold" href="' + buyUrl + '">Buy this course →</a></div>' +
+            (x ? '' : '<p class="small" style="margin-top:10px">Already bought it? <button type="button" class="linkbtn" id="saHave">Sign in</button></p>') : '') +
+        (buy ? '' : '<div class="sa-start"><div><b>' + (x ? "Signed in as " + esc(x.email) : "Student login needed") + '</b><p class="small">' + (x ? "Your progress, certificate and coupons are saved to this login." : "Create your free student login once – then use it for every WE course, your certificates and discount coupons.") + '</p></div>' +
         '<button class="btn gold" type="button" id="saStart">' + (x ? "Start course →" : "Create login &amp; start →") + '</button></div>' +
-        (x ? '' : '<p class="small" style="margin-top:10px">Already have a student login? <button type="button" class="linkbtn" id="saHave">Sign in</button></p>') + '</div>');
+        (x ? '' : '<p class="small" style="margin-top:10px">Already have a student login? <button type="button" class="linkbtn" id="saHave">Sign in</button></p>')) + '</div>');
       document.documentElement.classList.remove("lms-focus"); var fb = $(".lms-focusbar", root); if (fb) fb.remove();
-      $("#saStart").onclick = function () { openCourse(); };
+      var ss = $("#saStart"); if (ss) ss.onclick = function () { openCourse(); };
       var h = $("#saHave"); if (h) h.onclick = function () { put(SK + "_seen", true); askLogin(false); };
     };
     var renderEnrol = renderStart;
@@ -470,7 +478,7 @@
       window.scrollTo({ top: root.offsetTop - 90, behavior: "smooth" });
     });
 
-    if (!session()) { renderStart(); askLogin(false); }
+    if (!session()) { renderStart(); if (!(course.free === false && !course.purchased)) askLogin(false); }
     else openCourse();
   }
 

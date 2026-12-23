@@ -721,3 +721,7 @@ details.lms-tr{margin:-6px 0 18px;border:1px solid #dbe7f1;border-radius:12px;pa
 .mentor-f{display:flex;gap:8px;margin-bottom:10px}.mentor-f input{flex:1;font:inherit;padding:10px 12px;border:1px solid #bcd0e0;border-radius:10px;min-width:0}
 .mentor-a{border:1px solid #dbe7f1;border-radius:10px;padding:8px 12px;margin:8px 0}.mentor-a summary{cursor:pointer;font-weight:700;color:#0b2a4a}.mentor-a p{line-height:1.6}
 .sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Step 8.4 paid courses */
+html .free-tag.paid-tag{background:#0b2a4a!important;color:#fff!important;box-shadow:none!important;animation:none!important}
+.sa-start.buy-box{border-color:#e7c97a;background:linear-gradient(180deg,#fffaf0,#fff)}
+.tag.paid-tag{background:#0b2a4a;color:#fff}
