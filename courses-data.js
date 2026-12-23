@@ -1,6 +1,7 @@
 /* ============================================================
    WE FREE COURSES — lessons and final assessments (LMS)
-   Pass mark: 95%. Edit text freely; keep the structure.
+   Read-only fallback copy. Courses are now edited in the portal (Academy courses);
+   the right answers of the final assessments are kept only on the WE server.
    Educational content based on the Sexual Harassment of Women at
    Workplace (Prevention, Prohibition and Redressal) Act, 2013 and
    Rules, 2013. Review with a qualified PoSH professional before use.
@@ -57,26 +58,26 @@ window.WE_COURSES = {
         check: { q: "You notice a colleague being repeatedly teased with sexual jokes. What is a good bystander response?", options: ["Ignore it — it's not your business", "Interrupt, check on your colleague, and support them to reach the IC", "Share it in a group chat so others know"], answer: 1 } }
     ],
     quiz: [
-      { q: "What is the full name of the PoSH Act?", options: ["Protection of Women at Office Act, 2010", "Sexual Harassment of Women at Workplace (Prevention, Prohibition and Redressal) Act, 2013", "Workplace Dignity Act, 2015", "Indian Labour Harassment Act, 2013"], answer: 1 },
-      { q: "Which Supreme Court case laid down the guidelines that preceded the PoSH Act?", options: ["Kesavananda Bharati", "Vishaka v. State of Rajasthan", "Maneka Gandhi", "Puttaswamy"], answer: 1 },
-      { q: "Which of these is listed as sexual harassment in Section 2(n)?", options: ["Assigning a tight deadline", "Sexually coloured remarks", "Giving negative performance feedback", "Asking someone to attend a meeting"], answer: 1 },
-      { q: "Sending unwelcome sexual messages to a colleague on WhatsApp after hours…", options: ["Is never covered because it's outside office hours", "Can be sexual harassment when connected with work", "Is only covered if sent from a company phone", "Is acceptable if deleted later"], answer: 1 },
-      { q: "A promise of promotion in return for a sexual favour is an example of…", options: ["Normal negotiation", "Implied or explicit promise of preferential treatment — harassment", "A performance incentive", "Mentoring"], answer: 1 },
-      { q: "Who decides whether conduct was 'unwelcome'?", options: ["The person who did it", "The experience of the person receiving it", "The manager", "The HR policy only"], answer: 1 },
-      { q: "Which of these is NOT part of the 'workplace' under the Act?", options: ["A client's office visited for work", "A cab provided by the employer for work travel", "A hotel during official travel", "A private family function with no link to work"], answer: 3 },
-      { q: "An intern is harassed by a manager. Is she protected?", options: ["No, only employees on payroll are protected", "Yes, interns and trainees are protected", "Only after 6 months of internship", "Only if she has a contract"], answer: 1 },
-      { q: "Employers with how many employees must constitute an Internal Committee?", options: ["5 or more", "10 or more", "50 or more", "100 or more"], answer: 1 },
-      { q: "Where can a woman complain if her workplace has fewer than 10 employees?", options: ["Nowhere", "The Local Committee set up by the District Officer", "Only the police", "The company owner"], answer: 1 },
-      { q: "What is the normal time limit to file a complaint?", options: ["30 days", "3 months, extendable by up to 3 months", "6 years", "No time limit"], answer: 1 },
-      { q: "If the aggrieved woman cannot write the complaint, the committee should…", options: ["Reject it", "Give reasonable assistance to put it in writing", "Ask her to hire a lawyer", "Wait until she can write"], answer: 1 },
-      { q: "Conciliation under the Act…", options: ["Is compulsory in every case", "Happens only at the request of the aggrieved woman, and cannot be based on money", "Requires the respondent to pay compensation", "Replaces the inquiry in all cases"], answer: 1 },
-      { q: "Within how many days must the inquiry be completed?", options: ["30 days", "60 days", "90 days", "1 year"], answer: 2 },
-      { q: "Which is an example of interim relief during an inquiry?", options: ["Promoting the complainant", "Transferring the complainant or respondent, or granting leave", "Closing the case", "Publishing the details"], answer: 1 },
-      { q: "Details of a complaint and inquiry are…", options: ["Shared on the notice board", "Confidential under Section 16", "Shared with all team members", "Posted on social media"], answer: 1 },
-      { q: "A complaint could not be proved by evidence. This means…", options: ["It is automatically a false complaint", "It is not, by itself, a false or malicious complaint", "The complainant must be dismissed", "The complainant must pay a fine"], answer: 1 },
-      { q: "Which is a good bystander action?", options: ["Laughing along", "Interrupting, checking on the person and supporting them to report", "Filming and sharing it", "Telling the person to toughen up"], answer: 1 },
-      { q: "Proven harassment can lead to which action?", options: ["Nothing", "Disciplinary action such as warning, withholding increments or termination", "A promotion", "Only a verbal reminder"], answer: 1 },
-      { q: "What maximum fine can apply to an employer for non-compliance (first offence)?", options: ["₹5,000", "₹10,000", "₹50,000", "No fine"], answer: 2 }
+      { q: "What is the full name of the PoSH Act?", options: ["Protection of Women at Office Act, 2010", "Sexual Harassment of Women at Workplace (Prevention, Prohibition and Redressal) Act, 2013", "Workplace Dignity Act, 2015", "Indian Labour Harassment Act, 2013"] },
+      { q: "Which Supreme Court case laid down the guidelines that preceded the PoSH Act?", options: ["Kesavananda Bharati", "Vishaka v. State of Rajasthan", "Maneka Gandhi", "Puttaswamy"] },
+      { q: "Which of these is listed as sexual harassment in Section 2(n)?", options: ["Assigning a tight deadline", "Sexually coloured remarks", "Giving negative performance feedback", "Asking someone to attend a meeting"] },
+      { q: "Sending unwelcome sexual messages to a colleague on WhatsApp after hours…", options: ["Is never covered because it's outside office hours", "Can be sexual harassment when connected with work", "Is only covered if sent from a company phone", "Is acceptable if deleted later"] },
+      { q: "A promise of promotion in return for a sexual favour is an example of…", options: ["Normal negotiation", "Implied or explicit promise of preferential treatment — harassment", "A performance incentive", "Mentoring"] },
+      { q: "Who decides whether conduct was 'unwelcome'?", options: ["The person who did it", "The experience of the person receiving it", "The manager", "The HR policy only"] },
+      { q: "Which of these is NOT part of the 'workplace' under the Act?", options: ["A client's office visited for work", "A cab provided by the employer for work travel", "A hotel during official travel", "A private family function with no link to work"] },
+      { q: "An intern is harassed by a manager. Is she protected?", options: ["No, only employees on payroll are protected", "Yes, interns and trainees are protected", "Only after 6 months of internship", "Only if she has a contract"] },
+      { q: "Employers with how many employees must constitute an Internal Committee?", options: ["5 or more", "10 or more", "50 or more", "100 or more"] },
+      { q: "Where can a woman complain if her workplace has fewer than 10 employees?", options: ["Nowhere", "The Local Committee set up by the District Officer", "Only the police", "The company owner"] },
+      { q: "What is the normal time limit to file a complaint?", options: ["30 days", "3 months, extendable by up to 3 months", "6 years", "No time limit"] },
+      { q: "If the aggrieved woman cannot write the complaint, the committee should…", options: ["Reject it", "Give reasonable assistance to put it in writing", "Ask her to hire a lawyer", "Wait until she can write"] },
+      { q: "Conciliation under the Act…", options: ["Is compulsory in every case", "Happens only at the request of the aggrieved woman, and cannot be based on money", "Requires the respondent to pay compensation", "Replaces the inquiry in all cases"] },
+      { q: "Within how many days must the inquiry be completed?", options: ["30 days", "60 days", "90 days", "1 year"] },
+      { q: "Which is an example of interim relief during an inquiry?", options: ["Promoting the complainant", "Transferring the complainant or respondent, or granting leave", "Closing the case", "Publishing the details"] },
+      { q: "Details of a complaint and inquiry are…", options: ["Shared on the notice board", "Confidential under Section 16", "Shared with all team members", "Posted on social media"] },
+      { q: "A complaint could not be proved by evidence. This means…", options: ["It is automatically a false complaint", "It is not, by itself, a false or malicious complaint", "The complainant must be dismissed", "The complainant must pay a fine"] },
+      { q: "Which is a good bystander action?", options: ["Laughing along", "Interrupting, checking on the person and supporting them to report", "Filming and sharing it", "Telling the person to toughen up"] },
+      { q: "Proven harassment can lead to which action?", options: ["Nothing", "Disciplinary action such as warning, withholding increments or termination", "A promotion", "Only a verbal reminder"] },
+      { q: "What maximum fine can apply to an employer for non-compliance (first offence)?", options: ["₹5,000", "₹10,000", "₹50,000", "No fine"] }
     ]
   },
 
@@ -133,26 +134,26 @@ window.WE_COURSES = {
         check: { q: "Within how many days must the employer act on the IC's recommendations?", options: ["10 days", "60 days", "1 year"], answer: 1 } }
     ],
     quiz: [
-      { q: "Which section lists the duties of the employer?", options: ["Section 4", "Section 9", "Section 19", "Section 26"], answer: 2 },
-      { q: "An IC is mandatory at each office or unit with…", options: ["5 or more employees", "10 or more employees", "20 or more employees", "100 or more employees"], answer: 1 },
-      { q: "The IC is constituted by…", options: ["A verbal announcement", "A written order of the employer", "The District Officer", "An employee vote"], answer: 1 },
-      { q: "The Presiding Officer must be…", options: ["Any male manager", "A woman employed at a senior level", "An outside lawyer", "The HR intern"], answer: 1 },
-      { q: "How many members from among employees must be on the IC at minimum?", options: ["One", "Two", "Five", "Ten"], answer: 1 },
-      { q: "The External Member should come from…", options: ["A competitor company", "An NGO/association committed to women's cause, or a person familiar with sexual harassment issues", "The respondent's family", "The board of directors"], answer: 1 },
-      { q: "What proportion of nominated IC members must be women?", options: ["At least one-third", "At least one-half", "All", "None required"], answer: 1 },
-      { q: "Maximum term of an IC member is…", options: ["1 year", "2 years", "3 years", "5 years"], answer: 2 },
-      { q: "After receiving a complaint, the IC sends a copy to the respondent within…", options: ["24 hours", "7 working days", "30 days", "90 days"], answer: 1 },
-      { q: "The respondent must reply within…", options: ["10 working days", "3 months", "1 day", "60 days"], answer: 0 },
-      { q: "Conciliation can be initiated…", options: ["By the respondent alone", "Only at the request of the aggrieved woman", "By the employer at any time", "Only after the final report"], answer: 1 },
-      { q: "A conciliation settlement…", options: ["Must include money", "Cannot be based on monetary settlement", "Requires court approval", "Is kept secret from both parties"], answer: 1 },
-      { q: "Minimum members needed to conduct an inquiry hearing?", options: ["1", "2", "3 including the Presiding Officer", "All members"], answer: 2 },
-      { q: "Can a party bring a lawyer to represent them before the IC?", options: ["Yes, always", "No, legal practitioners are not allowed to represent parties", "Only the respondent", "Only the complainant"], answer: 1 },
-      { q: "The IC has powers similar to a civil court for…", options: ["Sending people to jail", "Summoning and examining persons and requiring production of documents", "Imposing criminal fines", "Arresting the respondent"], answer: 1 },
-      { q: "The inquiry must be completed within…", options: ["30 days", "60 days", "90 days", "6 months"], answer: 2 },
-      { q: "The IC report is given to the employer within how many days of completing the inquiry?", options: ["10 days", "30 days", "60 days", "90 days"], answer: 0 },
-      { q: "An appeal against IC recommendations can be filed within…", options: ["7 days", "30 days", "90 days", "1 year"], answer: 2 },
-      { q: "The IC's annual report goes to…", options: ["Only the HR team", "The employer and the District Officer", "Newspapers", "The respondent"], answer: 1 },
-      { q: "Maximum fine on an employer for non-compliance (first contravention)?", options: ["₹10,000", "₹25,000", "₹50,000", "₹1,00,000"], answer: 2 }
+      { q: "Which section lists the duties of the employer?", options: ["Section 4", "Section 9", "Section 19", "Section 26"] },
+      { q: "An IC is mandatory at each office or unit with…", options: ["5 or more employees", "10 or more employees", "20 or more employees", "100 or more employees"] },
+      { q: "The IC is constituted by…", options: ["A verbal announcement", "A written order of the employer", "The District Officer", "An employee vote"] },
+      { q: "The Presiding Officer must be…", options: ["Any male manager", "A woman employed at a senior level", "An outside lawyer", "The HR intern"] },
+      { q: "How many members from among employees must be on the IC at minimum?", options: ["One", "Two", "Five", "Ten"] },
+      { q: "The External Member should come from…", options: ["A competitor company", "An NGO/association committed to women's cause, or a person familiar with sexual harassment issues", "The respondent's family", "The board of directors"] },
+      { q: "What proportion of nominated IC members must be women?", options: ["At least one-third", "At least one-half", "All", "None required"] },
+      { q: "Maximum term of an IC member is…", options: ["1 year", "2 years", "3 years", "5 years"] },
+      { q: "After receiving a complaint, the IC sends a copy to the respondent within…", options: ["24 hours", "7 working days", "30 days", "90 days"] },
+      { q: "The respondent must reply within…", options: ["10 working days", "3 months", "1 day", "60 days"] },
+      { q: "Conciliation can be initiated…", options: ["By the respondent alone", "Only at the request of the aggrieved woman", "By the employer at any time", "Only after the final report"] },
+      { q: "A conciliation settlement…", options: ["Must include money", "Cannot be based on monetary settlement", "Requires court approval", "Is kept secret from both parties"] },
+      { q: "Minimum members needed to conduct an inquiry hearing?", options: ["1", "2", "3 including the Presiding Officer", "All members"] },
+      { q: "Can a party bring a lawyer to represent them before the IC?", options: ["Yes, always", "No, legal practitioners are not allowed to represent parties", "Only the respondent", "Only the complainant"] },
+      { q: "The IC has powers similar to a civil court for…", options: ["Sending people to jail", "Summoning and examining persons and requiring production of documents", "Imposing criminal fines", "Arresting the respondent"] },
+      { q: "The inquiry must be completed within…", options: ["30 days", "60 days", "90 days", "6 months"] },
+      { q: "The IC report is given to the employer within how many days of completing the inquiry?", options: ["10 days", "30 days", "60 days", "90 days"] },
+      { q: "An appeal against IC recommendations can be filed within…", options: ["7 days", "30 days", "90 days", "1 year"] },
+      { q: "The IC's annual report goes to…", options: ["Only the HR team", "The employer and the District Officer", "Newspapers", "The respondent"] },
+      { q: "Maximum fine on an employer for non-compliance (first contravention)?", options: ["₹10,000", "₹25,000", "₹50,000", "₹1,00,000"] }
     ]
   }
 };

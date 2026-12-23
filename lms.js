@@ -1,6 +1,7 @@
 /* WE mini-LMS: enrolment, lessons with progress, final assessment (pass ≥ 95%), certificate.
    Progress, marking and certificates are kept on the WE server (portal admin → Learners / Certificates).
-   If the server cannot be reached, the course still works in this browser as before. */
+   Step 8.1: courses come from the WE course builder (portal admin → Academy courses) through the server;
+   courses-data.js is only a read-only fallback. Assessments are marked on the server only. */
 (function () {
   "use strict";
   var C = window.WE_CONFIG || {}, COURSES = window.WE_COURSES || {}, PASS = window.WE_PASS_MARK || 95;
@@ -12,6 +13,47 @@
   var put = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { mem[k] = v; } };
   var qs = new URLSearchParams(location.search);
   var certUrl = function (id) { return "certificate.html?id=" + encodeURIComponent(id); };
+  var BOOK = "<i class=wi-book aria-hidden=true></i>";
+
+  // Lesson text from the course builder → safe HTML (same rules as the admin preview).
+  function weLesson(src) {
+    var e2 = function (s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); };
+    var inl = function (s) { return e2(s).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>"); };
+    var out = [], cur = null, buf = [];
+    var flush = function () { if (!cur) return; if (cur === "p") out.push("<p>" + inl(buf.join(" ")) + "</p>"); else if (cur === "note") out.push('<p class="note">' + inl(buf.join(" ")) + "</p>"); else out.push("<" + cur + ">" + buf.map(function (x) { return "<li>" + inl(x) + "</li>"; }).join("") + "</" + cur + ">"); cur = null; buf = []; };
+    String(src || "").replace(/\r/g, "").split("\n").forEach(function (raw) {
+      var l = raw.trim(), m; if (!l) { flush(); return; }
+      if ((m = l.match(/^##\s+(.*)$/))) { flush(); out.push("<h3>" + inl(m[1]) + "</h3>"); return; }
+      if ((m = l.match(/^!\[([^\]]*)\]\((https:\/\/[^\s)]+)\)$/))) { flush(); out.push('<figure class="lms-fig"><img src="' + e2(m[2]) + '" alt="' + e2(m[1]) + '" loading="lazy"/>' + (m[1] ? "<figcaption>" + e2(m[1]) + "</figcaption>" : "") + "</figure>"); return; }
+      var kind = /^-\s/.test(l) ? "ul" : /^\d+\.\s/.test(l) ? "ol" : /^>\s?/.test(l) ? "note" : "p";
+      var text = kind === "ul" ? l.replace(/^-\s+/, "") : kind === "ol" ? l.replace(/^\d+\.\s+/, "") : kind === "note" ? l.replace(/^>\s?/, "") : l;
+      if (cur !== kind) { flush(); cur = kind; } buf.push(text);
+    });
+    flush(); return out.join("\n");
+  }
+  var ytId = function (u) { var m = String(u || "").match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{6,})/); return m ? m[1] : ""; };
+  // A course from the server → the shape the player uses.
+  function normCourse(c) {
+    var old = COURSES[c.id] || {};
+    c.icon = c.icon || old.icon || BOOK;
+    c.lessons.forEach(function (l) {
+      var v = ytId(l.video);
+      l.html = (v ? '<div class="lms-vid"><iframe src="https://www.youtube-nocookie.com/embed/' + esc(v) + '?rel=0" title="' + esc(l.title) + ' (video)" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>' : "") + weLesson(l.body);
+    });
+    return c;
+  }
+  // Courses made in the builder: added to the list used by the student area and certificates.
+  var catalogP = null;
+  function loadCatalog() {
+    if (!catalogP) catalogP = api("catalog", {}).then(function (j) {
+      (j.courses || []).forEach(function (c) {
+        var o = COURSES[c.id];
+        if (o) { o.free = c.free; return; }
+        COURSES[c.id] = { id: c.id, title: c.title, audience: c.audience, duration: c.duration, intro: c.intro, free: c.free, icon: BOOK, lessons: new Array(c.lessons || 0).fill(0), quiz: [], fromCatalog: true };
+      });
+    }).catch(function () {});
+    return catalogP;
+  }
 
   // WE server (learning function)
   function api(action, body) {
@@ -120,8 +162,18 @@
   /* ================= COURSE PLAYER ================= */
   var root = $("#lms");
   if (root) {
-    var cid = qs.get("course") || "awareness", course = COURSES[cid];
-    if (!course) { root.innerHTML = '<div class="empty"><h3>Course not found</h3><p><a href="elearning.html">Back to e-learning</a></p></div>'; return; }
+    var cid = qs.get("course") || "awareness", course = null;
+    var notFound = function () { root.innerHTML = '<div class="empty"><h3>Course not found</h3><p><a href="elearning.html">Back to e-learning</a></p></div>'; };
+    if (!/^[a-z0-9][a-z0-9-]{1,38}$/.test(cid)) { notFound(); return; }
+    root.innerHTML = '<div class="lms-card center" style="max-width:520px;margin:40px auto"><p>Loading course…</p></div>';
+    api("course", { id: cid }).then(function (j) { course = normCourse(j.course); runPlayer(); }, function (err) {
+      if (err.status === 404) { notFound(); return; }
+      if (COURSES[cid] && !COURSES[cid].fromCatalog) { course = COURSES[cid]; runPlayer(); return; }   // server busy: show the built-in copy (marking still needs the server)
+      root.innerHTML = '<div class="empty"><h3>Could not load the course</h3><p>Please check your connection and <a href="">try again</a>.</p></div>';
+    });
+  }
+  function runPlayer() {
+    PASS = course.pass_mark || PASS;
     if (!$("#lmsFocusCss")) { var fcss = document.createElement("style"); fcss.id = "lmsFocusCss";
       fcss.textContent = "html.lms-focus .wx-topbar,html.lms-focus .wx-header,html.lms-focus .wx-footer,html.lms-focus .wx-float,html.lms-focus .wx-mnav,html.lms-focus .wx-cd,html.lms-focus .crumbs,html.lms-focus .lms-hide-focus{display:none!important}" +
         "html.lms-focus body{padding:0!important;background:#f4f8fc}html.lms-focus #lms{max-width:1280px;margin:0 auto;padding:0 14px 30px}html.lms-focus section.section{padding-top:0!important}" +
@@ -206,18 +258,18 @@
 
     var renderLesson = function (i) {
       view = i; var l = course.lessons[i], done = st.done.indexOf(i) > -1;
-      var opts = l.check.options.map(function (o, j) { return '<label class="opt"><input type="radio" name="chk" value="' + j + '"/> <span>' + esc(o) + '</span></label>'; }).join("");
+      var opts = (l.check ? l.check.options : []).map(function (o, j) { return '<label class="opt"><input type="radio" name="chk" value="' + j + '"/> <span>' + esc(o) + '</span></label>'; }).join("");
       shell('<div class="lms-card"><div class="lms-step">Lesson ' + (i + 1) + ' of ' + N + '</div><h1 class="lms-title">' + esc(l.title) + '</h1><div class="lms-content">' + l.html + '</div>' +
-        '<div class="lms-check"><b>Quick check</b><p>' + esc(l.check.q) + '</p>' + opts + '<div class="lms-msg" id="chkMsg"></div></div>' +
+        (l.check ? '<div class="lms-check"><b>Quick check</b><p>' + esc(l.check.q) + '</p>' + opts + '<div class="lms-msg" id="chkMsg"></div></div>' : '') +
         '<div class="lms-nav">' + (i > 0 ? '<button class="btn ghost" data-go="' + (i - 1) + '">← Previous</button>' : '<span></span>') +
         '<button class="btn" id="complete">' + (done ? (i < N - 1 ? "Next lesson →" : "Go to final assessment →") : "Check & complete lesson →") + '</button></div></div>');
       $("#complete").addEventListener("click", function () {
-        if (!done) {
+        if (!done && l.check) {
           var c = $('input[name="chk"]:checked'), m = $("#chkMsg");
           if (!c) { m.className = "lms-msg bad"; m.textContent = "Choose an answer to complete this lesson."; return; }
           if (+c.value !== l.check.answer) { m.className = "lms-msg bad"; m.textContent = "Not quite — re-read the lesson above and try again."; return; }
-          st.done.push(i); save(); syncProgress();
         }
+        if (!done) { st.done.push(i); save(); syncProgress(); }
         if (i < N - 1) renderLesson(i + 1); else renderQuiz();
         window.scrollTo({ top: root.offsetTop - 90, behavior: "smooth" });
       });
@@ -238,21 +290,17 @@
       $("#submitQuiz").addEventListener("click", function () {
         var total = course.quiz.length, answered = $$('.qz input:checked').length, m = $("#qzMsg");
         if (answered < total) { m.className = "lms-msg bad"; m.textContent = "Please answer all questions (" + (total - answered) + " left)."; var un = $$(".qz").filter(function (q) { return !$("input:checked", q); })[0]; un && un.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
-        var answers = {}, right = 0;
-        $$(".qz").forEach(function (q) { var qi = +q.getAttribute("data-qi"), c = $("input:checked", q); answers[qi] = +c.value; if (+c.value === course.quiz[qi].answer) right++; });
+        var answers = {};
+        $$(".qz").forEach(function (q) { var qi = +q.getAttribute("data-qi"), c = $("input:checked", q); answers[qi] = +c.value; });
         var btn = $("#submitQuiz"); btn.disabled = true; btn.textContent = "Marking…";
-        var local = function () { // server unreachable: mark in this browser as before
-          var score = Math.round(right / total * 100);
-          st.attempts++; st.best = Math.max(st.best, score); save();
-          if (score >= PASS) { if (st.cert) completed(); else passed(score, null); } else failed(score, total - right);
-        };
-        if (!st.token) { local(); return; }
+        var offline = function () { btn.disabled = false; btn.textContent = "Submit assessment"; m.className = "lms-msg bad"; m.textContent = "Could not reach WE to mark your answers. Please check your connection and press Submit again – your answers are still here."; };
+        if (!st.token) { btn.disabled = false; btn.textContent = "Submit assessment"; askLogin(true); return; }
         api("grade", { token: st.token, answers: answers, seconds: flush() }).then(function (j) {
           st.attempts = j.attempts; st.best = j.best_score; save();
           if (j.coupon) { st.coupon = j.coupon; save(); }
           if (j.passed) { if (st.cert && st.cert === j.certificate_id) completed(); else passed(j.score, j.certificate_id); } else failed(j.score, j.wrong);
         }).catch(function (err) {
-          if (err.offline) { local(); return; }
+          if (err.offline) { offline(); return; }
           if (err.status === 401) { st.token = null; st.sessionEmail = null; save(); btn.disabled = false; btn.textContent = "Submit assessment"; askLogin(true); return; }
           btn.disabled = false; btn.textContent = "Submit assessment"; m.className = "lms-msg bad"; m.textContent = err.message;
         });
@@ -365,7 +413,7 @@
         txt("WE  -  WOMEN EMPOWERMENT AT WORKPLACE", W / 2, top, "700 10px Inter, Arial", "#fff");
         txt("Safe, respectful workplaces", W / 2, top - 13, "400 7.5px Inter, Arial", ice);
         x.save(); if ("letterSpacing" in x) x.letterSpacing = "4px"; txt("CERTIFICATE OF COMPLETION", W / 2, top - 42, "700 11px Inter, Arial", ice); x.restore();
-        var isFree = !!COURSES[c.courseId];
+        var isFree = !!COURSES[c.courseId] && COURSES[c.courseId].free !== false;
         if (isFree) { x.font = "700 9px Inter, Arial"; var tw = x.measureText("FREE COURSE").width + 26, tx = W - 62 - tw; x.fillStyle = pink; x.fillRect(tx, Y(H - 74 + 22), tw, 22); txt("FREE COURSE", tx + 13, H - 74 + 7, "700 9px Inter, Arial", "#fff", "left"); }
         if (isFree) { var vt = c.liVerified ? "VERIFIED" : "VERIFICATION PENDING"; x.font = "700 9px Inter, Arial"; var vw = x.measureText(vt).width + 26; x.fillStyle = c.liVerified ? "#1f9966" : "#546980"; x.fillRect(62, Y(H - 74 + 22), vw, 22); txt(vt, 62 + 13, H - 74 + 7, "700 9px Inter, Arial", "#fff", "left"); }
         txt("This certifies that", W / 2, top - 66, "italic 400 13px Georgia, serif", lav);
@@ -410,7 +458,7 @@
         x.strokeStyle = sealC; x.lineWidth = 0.6; x.beginPath(); x.moveTo(sx - 17, Y(sy - 3)); x.lineTo(sx + 17, Y(sy - 3)); x.stroke();
         txt("Empowering Women,", sx, sy - 10, "700 4.3px Inter, Arial", sealC); txt("Transforming Workplaces", sx, sy - 15.5, "700 4.3px Inter, Arial", sealC);
         txt("WE Learning", sx, sy - 61, "700 8.5px Inter, Arial", "#fff"); txt("Verify with the QR code", sx, sy - 71, "400 6.5px Inter, Arial", dim);
-        txt("Certificate of completion for WE's " + (COURSES[c.courseId] ? "free " : "") + (c.score != null ? "course and final assessment (pass mark " + PASS + "%)" : "course") + ". Check it at " + verifyUrl(c.id).replace("https://", ""), W / 2, 38, "400 6.5px Inter, Arial", dim);
+        txt("Certificate of completion for WE's " + (COURSES[c.courseId] && COURSES[c.courseId].free !== false ? "free " : "") + (c.score != null ? "course and final assessment (pass mark " + PASS + "%)" : "course") + ". Check it at " + verifyUrl(c.id).replace("https://", ""), W / 2, 38, "400 6.5px Inter, Arial", dim);
         if (c.status === "revoked") txt("REVOKED", W / 2, H / 2, "800 80px Inter, Arial", "rgba(240,70,90,.85)");
         done(cv);
       };
@@ -419,7 +467,7 @@
       (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(go);
     };
     var show = function (c, server) {
-      var revoked = server && server.status === "revoked", course = COURSES[c.courseId], free = !!course;
+      var revoked = server && server.status === "revoked", course = COURSES[c.courseId], free = !!course && course.free !== false;
       var first = c.name.split(" ")[0], url = server ? verifyUrl(c.id) : location.href;
       var shareText = "I completed \"" + c.course + "\" from WE – Women Empowerment at Workplace" + (c.score != null ? " with a score of " + c.score + "%" : "") + ". Verify my certificate:";
       var d = new Date(c.date + "T00:00:00");
@@ -431,7 +479,7 @@
         '<section class="cert-hero"><div class="ch-ico"><i class=wi-cap aria-hidden=true></i></div><div class="ch-eyebrow">' + (free ? "FREE POSH COURSE" : "WE CERTIFIED COURSE") + '</div>' +
         '<h1>' + esc(c.name) + '’s ' + esc(c.course) + ' certificate</h1>' +
         '<p>Issued by WE – Women Empowerment at Workplace for passing the final assessment of its ' + (free ? "free " : "") + 'course on the PoSH Act, 2013.' + (free ? ' Anyone can take the course at store.poshwithwe.com/elearning.' : '') + '</p>' +
-        '<div class="ch-chips">' + (course ? '<span>' + course.quiz.length + ' questions</span>' : '') + '<span>Pass mark ' + PASS + '%</span>' + (free ? '<span>Free</span>' : '') + '</div></section>' +
+        '<div class="ch-chips">' + (course && course.quiz.length ? '<span>' + course.quiz.length + ' questions</span>' : '') + '<span>Pass mark ' + PASS + '%</span>' + (free ? '<span>Free</span>' : '') + '</div></section>' +
         '<div class="cert-body">' + badge +
         '<div class="cert-frame"><img id="certImg" alt="Certificate of completion for ' + esc(c.name) + '"/></div>' +
         '<div class="cert-facts"><div><small>AWARDED TO</small><b>' + esc(c.name) + '</b></div><div><small>COURSE</small><b>' + esc(c.course) + '</b></div><div><small>SCORE</small><b>' + (c.score != null ? c.score + '%' : '—') + '</b></div><div><small>AWARDED ON</small><b>' + esc(fmtDate(c.date)) + '</b></div><div><small>CREDENTIAL ID</small><b>' + esc(c.id) + '</b></div></div>' +
@@ -524,7 +572,8 @@
           '<p class="small">This reference was issued by WE for its corporate e-learning demo. It is not evidence of full statutory PoSH training. <a href="/posh-training-demo/">Try the corporate demo →</a></p></div>';
         return;
       }
-      show({ id: s.id, name: s.learner_name, org: s.organisation, course: s.course_title, courseId: s.course_id, score: s.score, date: s.completed_on, status: s.status, liVerified: !!s.linkedin_verified }, s);
+      var showIt = function () { show({ id: s.id, name: s.learner_name, org: s.organisation, course: s.course_title, courseId: s.course_id, score: s.score, date: s.completed_on, status: s.status, liVerified: !!s.linkedin_verified }, s); };
+      if (COURSES[s.course_id]) showIt(); else loadCatalog().then(showIt);
     }).catch(function (err) {
       if (local) show({ id: local.id, name: local.name, org: local.org, course: local.course, courseId: local.courseId, score: local.score, date: local.date }, null);
       else lookupForm(err.offline ? "Could not reach WE to verify this certificate. Please try again later." : "No certificate with ID <b>" + esc(id) + "</b> was issued by WE. Please check the ID, or email " + esc(C.email || "info@poshwithwe.com") + ".");
@@ -539,7 +588,7 @@
     var loginView = function (note) {
       sw.innerHTML = '<div class="student-wrap"><div class="student-card"><div class="ch-ico"><i class=wi-cap aria-hidden=true></i></div><h1>Student login</h1><p>One login for all WE PoSH courses, your certificates and your discount coupons. No password needed – we email you a 6-digit code.</p>' +
         (note ? '<div class="lms-msg bad">' + esc(note) + '</div>' : '') + '<div id="saHost"></div></div></div>';
-      authForm($("#saHost"), qs.get("new") === "1" || !get(SK + "_seen", false) ? "create" : "signin", function (d) { put(SK + "_seen", true); sess = get(SK, null); dash(d); });
+      authForm($("#saHost"), qs.get("new") === "1" || !get(SK + "_seen", false) ? "create" : "signin", function (d) { put(SK + "_seen", true); sess = get(SK, null); loadCatalog().then(function () { dash(d); }); });
     };
     // ---- Help & requests (support tickets) ----
     var helpDesk = function (d) {
@@ -602,7 +651,7 @@
         return '<div class="sc-course"><div class="sc-top"><span class="lms-ico">' + (meta ? meta.icon : "<i class=wi-book aria-hidden=true></i>") + '</span><div><b>' + esc(c.title) + '</b><small>' + (c.free ? "Free course" : "Certified course") + (c.started_at ? " · started " + fmt(c.started_at) : "") + '</small></div>' + status + '</div>' +
           '<div class="lms-bar"><i style="width:' + p + '%"></i></div><div class="sc-foot"><small>' + (c.lessons_done || 0) + ' of ' + (c.lessons_total || (meta ? meta.lessons.length : 0)) + ' lessons · ' + (c.attempts || 0) + ' assessment attempt' + (c.attempts === 1 ? "" : "s") + '</small><div>' + act + '</div></div></div>';
       }).join("");
-      var more = Object.keys(COURSES).filter(function (k) { return !mine[k]; }).map(function (k) { return '<a class="sc-more" href="learn.html?course=' + k + '"><span>' + COURSES[k].icon + '</span><b>' + esc(COURSES[k].title) + '</b><small>Free · start now →</small></a>'; }).join("");
+      var more = Object.keys(COURSES).filter(function (k) { return !mine[k] && COURSES[k].free !== false; }).map(function (k) { return '<a class="sc-more" href="learn.html?course=' + k + '"><span>' + COURSES[k].icon + '</span><b>' + esc(COURSES[k].title) + '</b><small>Free · start now →</small></a>'; }).join("");
       var certs = (d.certificates || []).map(function (c) { return '<tr><td><b>' + esc(c.course_title) + '</b><br><small>' + esc(c.id) + '</small></td><td>' + fmt(c.completed_on) + '</td><td>' + (c.score != null ? c.score + "%" : "—") + '</td><td>' + (c.status === "valid" ? '<a href="certificate.html?id=' + encodeURIComponent(c.id) + '">View / download</a><br><button type="button" class="linkbtn" data-namefix="' + esc(c.id) + '">Name wrong on it?</button>' : "Revoked") + '</td></tr>'; }).join("");
       var cps = (d.coupons || []).map(function (c) { return '<div class="gift-box' + (c.usable ? "" : " off") + '"><div class="gift-ico"><i class=wi-gift aria-hidden=true></i></div><div><div class="gift-code">' + esc(c.code) + '</div><p>' + esc(c.percent) + '% off WE certified PoSH courses' + (c.expires_at ? " · valid till " + fmt(c.expires_at) : "") + ' · ' + (c.used ? "already used" : (c.usable ? "ready to use" : "expired")) + '</p>' + (c.usable ? '<button class="btn sm ghost" data-copy="' + esc(c.code) + '">Copy code</button> <a class="btn sm" href="elearning.html#paid">Use on a course →</a>' : "") + '</div></div>'; }).join("");
       sw.innerHTML = '<div class="student-dash"><div class="sd-head"><div><span class="eyebrow">WE STUDENT AREA</span><h1>Hello, ' + esc(d.learner.name.split(" ")[0]) + '</h1><p class="small">' + esc(d.learner.name) + ' · ' + esc(d.learner.email) + ' · <button type="button" class="linkbtn" data-namefix="">Name spelt wrong?</button></p></div><button class="btn ghost sm" id="slOut">Sign out</button></div>' +
@@ -621,7 +670,7 @@
       }); });
     };
     if (sess && sess.session) {
-      api("my_courses", { session: sess.session }).then(dash).catch(function (err) { if (err.status === 401) { put(SK, null); loginView("Your session has ended. Please sign in again."); } else loginView(err.offline ? "Could not reach WE. Please try again later." : err.message); });
+      Promise.all([api("my_courses", { session: sess.session }), loadCatalog()]).then(function (a) { dash(a[0]); }).catch(function (err) { if (err.status === 401) { put(SK, null); loginView("Your session has ended. Please sign in again."); } else loginView(err.offline ? "Could not reach WE. Please try again later." : err.message); });
     } else loginView();
   }
 })();
