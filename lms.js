@@ -125,14 +125,18 @@
     return c;
   }
   // Courses made in the builder: added to the list used by the student area and certificates.
-  var catalogP = null;
+  var catalogP = null, PATHS = [];
+  // Step 8.5: languages a course can be offered in (label in its own script)
+  var LANG_NAME = { en: "English", hi: "हिन्दी", pa: "ਪੰਜਾਬੀ", mr: "मराठी", gu: "ગુજરાતી", bn: "বাংলা", ta: "தமிழ்", te: "తెలుగు" };
+  var siblings = function (id) { var c = COURSES[id]; if (!c) return []; var g = c.group || id; return Object.keys(COURSES).filter(function (k) { return (COURSES[k].group || k) === g; }); };
   function loadCatalog() {
     if (!catalogP) catalogP = api("catalog", {}).then(function (j) {
       (j.courses || []).forEach(function (c) {
         var o = COURSES[c.id];
-        if (o) { o.free = c.free; return; }
-        COURSES[c.id] = { id: c.id, title: c.title, audience: c.audience, duration: c.duration, intro: c.intro, free: c.free, icon: BOOK, lessons: new Array(c.lessons || 0).fill(0), quiz: [], fromCatalog: true };
+        if (o) { o.free = c.free; o.lang = c.lang || "en"; o.group = c.group || c.id; return; }
+        COURSES[c.id] = { id: c.id, title: c.title, audience: c.audience, duration: c.duration, intro: c.intro, free: c.free, lang: c.lang || "en", group: c.group || c.id, icon: BOOK, lessons: new Array(c.lessons || 0).fill(0), quiz: [], fromCatalog: true };
       });
+      PATHS = j.paths || [];
     }).catch(function () {});
     return catalogP;
   }
@@ -259,6 +263,7 @@
   }
   function runPlayer() {
     PASS = course.pass_mark || PASS;
+    if (course.lang) root.setAttribute("lang", course.lang);   // Step 8.5: correct reading for screen readers and fonts
     if (!$("#lmsFocusCss")) { var fcss = document.createElement("style"); fcss.id = "lmsFocusCss";
       fcss.textContent = "html.lms-focus .wx-topbar,html.lms-focus .wx-header,html.lms-focus .wx-footer,html.lms-focus .wx-float,html.lms-focus .wx-mnav,html.lms-focus .wx-cd,html.lms-focus .crumbs,html.lms-focus .lms-hide-focus{display:none!important}" +
         "html.lms-focus body{padding:0!important;background:#f4f8fc}html.lms-focus #lms{max-width:1280px;margin:0 auto;padding:0 14px 30px}html.lms-focus section.section{padding-top:0!important}" +
@@ -339,7 +344,7 @@
       var paid = course.free === false, buy = paid && !course.purchased;
       var money = function (n) { return "₹" + Number(n || 0).toLocaleString("en-IN"); };
       var buyUrl = "store.html?cat=elearning&q=" + encodeURIComponent(course.store_item_name || course.title);
-      shell('<div class="lms-card"><span class="free-tag' + (paid ? ' paid-tag' : '') + '">' + (paid ? "WE CERTIFIED COURSE" + (course.price ? " · " + money(course.price) : "") : "FREE COURSE") + '</span><h1 class="lms-title">' + esc(course.title) + '</h1><p class="lead">' + esc(course.intro) + '</p>' +
+      shell('<div class="lms-card"><span class="free-tag' + (paid ? ' paid-tag' : '') + '">' + (paid ? "WE CERTIFIED COURSE" + (course.price ? " · " + money(course.price) : "") : "FREE COURSE") + '</span><h1 class="lms-title">' + esc(course.title) + '</h1><div class="lms-langs" id="lmsLangs" hidden></div><p class="lead">' + esc(course.intro) + '</p>' +
         '<ul class="checklist" style="margin:14px 0 22px"><li>' + N + ' short lessons with quick checks</li><li>Final assessment of ' + course.quiz.length + ' questions — pass mark ' + PASS + '%</li><li>Certificate of completion with a verification QR code, emailed to you as a PDF</li>' + (paid ? '' : '<li>Discount coupon for WE certified courses when you pass</li>') + '</ul>' +
         (note ? '<div class="lms-msg bad">' + esc(note) + '</div>' : '') +
         (buy ? '<div class="sa-start buy-box"><div><b>This is a paid course' + (course.price ? ' – ' + money(course.price) : '') + '</b><p class="small">' +
@@ -352,6 +357,12 @@
         (x ? '' : '<p class="small" style="margin-top:10px">Already have a student login? <button type="button" class="linkbtn" id="saHave">Sign in</button></p>')) + '</div>');
       document.documentElement.classList.remove("lms-focus"); var fb = $(".lms-focusbar", root); if (fb) fb.remove();
       var ss = $("#saStart"); if (ss) ss.onclick = function () { openCourse(); };
+      loadCatalog().then(function () {   // Step 8.5: other languages of this course
+        var box = $("#lmsLangs"), sib = siblings(cid); if (!box || sib.length < 2) return;
+        box.innerHTML = '<span class="small">Language:</span> ' + sib.map(function (k) { var l = COURSES[k].lang || "en";
+          return k === cid ? '<b aria-current="true" lang="' + esc(l) + '">' + esc(LANG_NAME[l] || l) + '</b>' : '<a href="learn.html?course=' + encodeURIComponent(k) + '" lang="' + esc(l) + '">' + esc(LANG_NAME[l] || l) + '</a>'; }).join(" · ");
+        box.hidden = false;
+      });
       var h = $("#saHave"); if (h) h.onclick = function () { put(SK + "_seen", true); askLogin(false); };
     };
     var renderEnrol = renderStart;
@@ -768,6 +779,18 @@
       load();
       if (location.hash === "#help") setTimeout(function () { var h = $("#help"); if (h) h.scrollIntoView(); }, 300);
     };
+    // Step 8.5: role-wise learning paths with the learner's progress (a passed translation counts for its course)
+    var pathsHtml = function (d) {
+      if (!PATHS.length) return "";
+      var passed = {}; (d.courses || []).forEach(function (c) { if (c.passed) { passed[c.course_id] = 1; var g = COURSES[c.course_id] && COURSES[c.course_id].group; if (g) passed[g] = 1; } });
+      return '<h2 class="sd-h">Learning paths</h2><div class="sd-paths">' + PATHS.map(function (p) {
+        var cs = p.steps.filter(function (s) { return s.course; }), n = cs.filter(function (s) { return passed[s.course]; }).length;
+        return '<div class="sd-path"><b>' + esc(p.title) + '</b><small>' + esc(p.audience) + (cs.length ? ' · ' + n + ' of ' + cs.length + ' courses done' : '') + '</small><ol>' + p.steps.map(function (s) {
+          var ok = s.course && passed[s.course], href = s.course ? "learn.html?course=" + encodeURIComponent(s.course) : (s.link || "");
+          return '<li class="' + (ok ? "done" : "") + '">' + (ok ? '<span aria-hidden="true">✓ </span>' : "") + (href ? '<a href="' + esc(href) + '">' + esc(s.label) + '</a>' : esc(s.label)) + (s.note ? ' <small>– ' + esc(s.note) + '</small>' : "") + (ok ? '<span class="sr-only"> (done)</span>' : "") + "</li>";
+        }).join("") + "</ol></div>";
+      }).join("") + "</div>";
+    };
     var dash = function (d) {
       var mine = {}; (d.courses || []).forEach(function (c) { mine[c.course_id] = 1; });
       var courseCards = (d.courses || []).map(function (c) {
@@ -782,7 +805,7 @@
       var certs = (d.certificates || []).map(function (c) { return '<tr><td><b>' + esc(c.course_title) + '</b><br><small>' + esc(c.id) + '</small></td><td>' + fmt(c.completed_on) + '</td><td>' + (c.score != null ? c.score + "%" : "—") + '</td><td>' + (c.status === "valid" ? '<a href="certificate.html?id=' + encodeURIComponent(c.id) + '">View / download</a><br><button type="button" class="linkbtn" data-namefix="' + esc(c.id) + '">Name wrong on it?</button>' : "Revoked") + '</td></tr>'; }).join("");
       var cps = (d.coupons || []).map(function (c) { return '<div class="gift-box' + (c.usable ? "" : " off") + '"><div class="gift-ico"><i class=wi-gift aria-hidden=true></i></div><div><div class="gift-code">' + esc(c.code) + '</div><p>' + esc(c.percent) + '% off WE certified PoSH courses' + (c.expires_at ? " · valid till " + fmt(c.expires_at) : "") + ' · ' + (c.used ? "already used" : (c.usable ? "ready to use" : "expired")) + '</p>' + (c.usable ? '<button class="btn sm ghost" data-copy="' + esc(c.code) + '">Copy code</button> <a class="btn sm" href="elearning.html#paid">Use on a course →</a>' : "") + '</div></div>'; }).join("");
       sw.innerHTML = '<div class="student-dash"><div class="sd-head"><div><span class="eyebrow">WE STUDENT AREA</span><h1>Hello, ' + esc(d.learner.name.split(" ")[0]) + '</h1><p class="small">' + esc(d.learner.name) + ' · ' + esc(d.learner.email) + ' · <button type="button" class="linkbtn" data-namefix="">Name spelt wrong?</button></p></div><button class="btn ghost sm" id="slOut">Sign out</button></div>' +
-        '<h2 class="sd-h">My courses</h2>' + (courseCards || '<p>No courses yet.</p>') + (more ? '<div class="sc-mores">' + more + '</div>' : '') +
+        '<h2 class="sd-h">My courses</h2>' + (courseCards || '<p>No courses yet.</p>') + (more ? '<div class="sc-mores">' + more + '</div>' : '') + pathsHtml(d) +
         (cps ? '<h2 class="sd-h">My discount codes</h2>' + cps : '') +
         '<h2 class="sd-h">My certificates</h2>' + (certs ? '<div class="tablewrap"><table class="sd-table"><thead><tr><th>Course</th><th>Awarded</th><th>Score</th><th></th></tr></thead><tbody>' + certs + '</tbody></table></div>' : '<p class="small">Pass a course’s final assessment (95% or more) to get your certificate.</p>') +
         '<h2 class="sd-h" id="help">Help &amp; requests</h2><p class="small">Any problem or question – a course, login, certificate, payment, download, training or anything else? Raise a request here. You get a ticket number by email and can follow our reply on this page.</p>' +
