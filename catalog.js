@@ -55,6 +55,11 @@ window.WE_CATALOG = [
     desc: "Step-by-step checklist to prepare, approve and submit your Internal Committee's annual report for 1 Jan – 31 Dec 2026.",
     includes: ["Records to collect and figures to reconcile", "Rule 14 contents, tick by tick", "Approval, signing and submission steps", "Section 22 / Board's report reminder"] },
 
+  { id: "posh-kit", img: "img/st-laptop-docs.jpg", cat: "compliance", icon: "<i class=wi-layers aria-hidden=true></i>", name: "WE PoSH Kit", more: "posh-kit.html",
+    price: 9999, unit: "per organisation · Word + PDF", badge: "New",
+    desc: "13 ready-to-use PoSH documents in Word and PDF. Secure download link by email after payment.",
+    includes: ["PoSH Policy template", "IC order formats, appointment letters and notices", "IC meeting agenda and minutes", "Training records, acknowledgements and posters", "IC annual report and Board's Report disclosure", "Compliance checklist and SHe-Box guide"] },
+
   { id: "annual-format", img: "img/st-office-desks.jpg", cat: "compliance", icon: "<i class=wi-doc aria-hidden=true></i>", name: "PoSH Annual Report Format – State & District-wise", more: "posh-annual-report-format.html",
     price: 199, unit: "per format · Word file", badge: "New", plans: ["Andaman and Nicobar Islands", "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chandigarh", "Chhattisgarh", "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jammu and Kashmir", "Jharkhand", "Karnataka", "Kerala", "Ladakh", "Lakshadweep", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Puducherry", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal"], planLabel: "State / UT", askDistrict: true,
     desc: "Ready-to-fill Word format for your State and District, with a cover letter to your District Officer. Emailed after payment.",
@@ -73,7 +78,7 @@ window.WE_CATALOG = [
   { id: "pkg-starter", img: "img/st-woman-office.jpg", cat: "packages", icon: "<i class=wi-leaf aria-hidden=true></i>", name: "Essential PoSH Starter", more: "service-areas.html",
     price: 24999, from: true, unit: "per year · up to 50 employees", badge: "Limited scope",
     desc: "For organisations that need a focused compliance foundation.",
-    includes: ["Policy review discussion", "IC constitution checklist", "Basic documentation guidance"] },
+    includes: ["WE PoSH Kit included (digital download)", "Policy review discussion", "IC constitution checklist", "Basic documentation guidance"] },
 
   { id: "pkg-training", img: "img/st-trainer.jpg", cat: "packages", icon: "<i class=wi-target aria-hidden=true></i>", name: "Training & Awareness Package", more: "service-areas.html",
     price: 19999, badge: "Most requested",
@@ -83,7 +88,7 @@ window.WE_CATALOG = [
   { id: "pkg-partner", img: "img/st-open-office.jpg", cat: "packages", icon: "<i class=wi-heart aria-hidden=true></i>", name: "Complete PoSH Partner (Annual)", more: "corporate-enquiry.html",
     price: 49999, from: true, unit: "per year · up to 200 employees",
     desc: "Ongoing compliance coordination and advisory support.",
-    includes: ["IC and External Member support", "Policy and meeting documentation", "Policy, notices and records", "Training and annual reporting", "Multi-location or larger organisations: custom quote"] },
+    includes: ["WE PoSH Kit included (digital download)", "IC and External Member support", "Policy and meeting documentation", "Policy, notices and records", "Training and annual reporting", "Multi-location or larger organisations: custom quote"] },
 
 /* ---------- E-LEARNING (paid, per learner) — fees are suggestions: edit freely ---------- */
   { id: "el-awareness-cert", img: "img/st-online-learner.jpg", cat: "elearning", icon: "<i class=wi-cap aria-hidden=true></i>", name: "PoSH Awareness with Certificate", more: "industries.html",
