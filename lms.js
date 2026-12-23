@@ -541,6 +541,57 @@
         (note ? '<div class="lms-msg bad">' + esc(note) + '</div>' : '') + '<div id="saHost"></div></div></div>';
       authForm($("#saHost"), qs.get("new") === "1" || !get(SK + "_seen", false) ? "create" : "signin", function (d) { put(SK + "_seen", true); sess = get(SK, null); dash(d); });
     };
+    // ---- Help & requests (support tickets) ----
+    var helpDesk = function (d) {
+      var certs = d.certificates || [], list = $("#tkList"), host = $("#tkForm");
+      var CATS = { other: "Choose the closest…", course_access: "Course, login or student account", certificate: "Certificate", name_correction: "Name correction (student account / certificate)", payment: "Payment, order or invoice", refund: "Refund or cancellation", download: "Digital download or files", training: "Training or session booking", service: "PoSH service (policy, IC, audit, annual report)", website: "Website or technical problem", feedback: "Feedback or suggestion" };
+      var load = function () {
+        api("tickets", { session: sess.session }).then(function (j) {
+          var ts = j.tickets || [];
+          list.innerHTML = ts.length ? ts.map(function (t) {
+            var cls = t.status === "resolved" || t.status === "closed" ? "ok" : "";
+            return '<details class="tk-item"' + (t.status === "waiting" ? " open" : "") + '><summary><b>' + esc(t.subject) + '</b> <span class="sc-pill ' + cls + '">' + esc(t.status_label) + '</span><br><small>' + esc(t.id) + ' · ' + esc(t.category_label) + ' · ' + fmt(t.created_at) + '</small></summary>' +
+              t.messages.map(function (m) { return '<div class="tk-msg' + (m.author === "staff" ? " we" : "") + '"><small><b>' + esc(m.name) + '</b> · ' + fmt(m.at) + '</small><div>' + esc(m.body).replace(/\n/g, "<br>") + '</div></div>'; }).join("") +
+              (t.status !== "closed" ? '<form class="tk-reply" data-tid="' + esc(t.id) + '"><label class="sr-only" for="r_' + esc(t.id) + '">Your reply</label><textarea id="r_' + esc(t.id) + '" rows="2" maxlength="4000" placeholder="Write a reply…"></textarea><button class="btn sm" type="submit">Send reply</button> <span class="small tk-m" role="status"></span></form>' : "") + '</details>';
+          }).join("") : '<p class="small">You have not raised any requests.</p>';
+          $$(".tk-reply", list).forEach(function (f) {
+            f.addEventListener("submit", function (e) {
+              e.preventDefault(); var ta = $("textarea", f), m = $(".tk-m", f), b = $("button", f);
+              if (ta.value.trim().length < 2) { m.textContent = "Please write your message."; return; }
+              b.disabled = true; m.textContent = "Sending…";
+              api("ticket_reply", { session: sess.session, id: f.getAttribute("data-tid"), message: ta.value.trim() }).then(load).catch(function (er) { b.disabled = false; m.textContent = er.offline ? "Could not reach WE. Please try again." : er.message; });
+            });
+          });
+        }).catch(function (er) { list.innerHTML = '<p class="small">' + esc(er.offline ? "Could not load your requests. Please try again later." : er.message) + '</p>'; });
+      };
+      var form = function (cat, certId) {
+        host.innerHTML = '<form class="tk-form" novalidate><div class="lms-msg hidden" id="tkMsg" role="alert"></div>' +
+          '<label for="tkCat">What is it about?</label><select id="tkCat">' + Object.keys(CATS).map(function (k) { return '<option value="' + k + '"' + (k === cat ? " selected" : "") + '>' + esc(CATS[k]) + '</option>'; }).join("") + '</select>' +
+          '<div id="tkName"><label for="tkReq">Your name exactly as it should appear *</label><input id="tkReq" maxlength="120" autocomplete="name">' +
+          '<label for="tkCert">Where should it be corrected?</label><select id="tkCert"><option value="">My student account and all my certificates</option>' + certs.filter(function (c) { return c.status === "valid"; }).map(function (c) { return '<option value="' + esc(c.id) + '"' + (c.id === certId ? " selected" : "") + '>Certificate ' + esc(c.id) + ' – ' + esc(c.course_title) + '</option>'; }).join("") + '</select>' +
+          '<p class="small">Now shown as: <b>' + esc(d.learner.name) + '</b>. After we correct it, we email you the corrected certificate.</p></div>' +
+          '<div id="tkSubj"><label for="tkS">Subject *</label><input id="tkS" maxlength="150"></div>' +
+          '<label for="tkB">Details</label><textarea id="tkB" rows="4" maxlength="4000"></textarea>' +
+          '<div class="tk-btns"><button class="btn" type="submit">Send request</button> <button class="btn ghost" type="button" id="tkX">Cancel</button></div></form>';
+        var sync = function () { var nc = $("#tkCat").value === "name_correction"; $("#tkName").hidden = !nc; $("#tkSubj").hidden = nc; };
+        sync(); $("#tkCat").addEventListener("change", sync);
+        $("#tkX").addEventListener("click", function () { host.innerHTML = ""; });
+        $(".tk-form", host).addEventListener("submit", function (e) {
+          e.preventDefault(); var m = $("#tkMsg"), b = $(".tk-form button[type=submit]", host), c = $("#tkCat").value;
+          var body = { session: sess.session, category: c, subject: $("#tkS").value.trim(), message: $("#tkB").value.trim(), requested_name: $("#tkReq").value.trim(), certificate_id: c === "name_correction" ? $("#tkCert").value : "" };
+          var bad = c === "name_correction" ? (body.requested_name.length < 2 ? "Please type your name exactly as it should appear." : "") : (!body.subject ? "Please write a short subject." : body.message.length < 5 ? "Please describe your request." : "");
+          if (bad) { m.className = "lms-msg bad"; m.textContent = bad; return; }
+          b.disabled = true; b.textContent = "Sending…";
+          api("ticket_create", body).then(function (j) { host.innerHTML = '<div class="lms-msg ok" role="status">Thank you. Your request ' + esc(j.ticket.id) + ' has been received. We have emailed you a copy and will reply here and by email.</div>'; load(); })
+            .catch(function (er) { b.disabled = false; b.textContent = "Send request"; m.className = "lms-msg bad"; m.textContent = er.offline ? "Could not reach WE. Please try again." : er.message; });
+        });
+        host.scrollIntoView({ behavior: "smooth", block: "start" }); var first = $(cat === "name_correction" ? "#tkReq" : "#tkS"); if (first) first.focus();
+      };
+      $("#tkNew").addEventListener("click", function () { form("other", ""); });
+      $$("[data-namefix]", sw).forEach(function (b) { b.addEventListener("click", function () { form("name_correction", b.getAttribute("data-namefix")); }); });
+      load();
+      if (location.hash === "#help") setTimeout(function () { var h = $("#help"); if (h) h.scrollIntoView(); }, 300);
+    };
     var dash = function (d) {
       var mine = {}; (d.courses || []).forEach(function (c) { mine[c.course_id] = 1; });
       var courseCards = (d.courses || []).map(function (c) {
@@ -552,12 +603,15 @@
           '<div class="lms-bar"><i style="width:' + p + '%"></i></div><div class="sc-foot"><small>' + (c.lessons_done || 0) + ' of ' + (c.lessons_total || (meta ? meta.lessons.length : 0)) + ' lessons · ' + (c.attempts || 0) + ' assessment attempt' + (c.attempts === 1 ? "" : "s") + '</small><div>' + act + '</div></div></div>';
       }).join("");
       var more = Object.keys(COURSES).filter(function (k) { return !mine[k]; }).map(function (k) { return '<a class="sc-more" href="learn.html?course=' + k + '"><span>' + COURSES[k].icon + '</span><b>' + esc(COURSES[k].title) + '</b><small>Free · start now →</small></a>'; }).join("");
-      var certs = (d.certificates || []).map(function (c) { return '<tr><td><b>' + esc(c.course_title) + '</b><br><small>' + esc(c.id) + '</small></td><td>' + fmt(c.completed_on) + '</td><td>' + (c.score != null ? c.score + "%" : "—") + '</td><td>' + (c.status === "valid" ? '<a href="certificate.html?id=' + encodeURIComponent(c.id) + '">View / download</a>' : "Revoked") + '</td></tr>'; }).join("");
+      var certs = (d.certificates || []).map(function (c) { return '<tr><td><b>' + esc(c.course_title) + '</b><br><small>' + esc(c.id) + '</small></td><td>' + fmt(c.completed_on) + '</td><td>' + (c.score != null ? c.score + "%" : "—") + '</td><td>' + (c.status === "valid" ? '<a href="certificate.html?id=' + encodeURIComponent(c.id) + '">View / download</a><br><button type="button" class="linkbtn" data-namefix="' + esc(c.id) + '">Name wrong on it?</button>' : "Revoked") + '</td></tr>'; }).join("");
       var cps = (d.coupons || []).map(function (c) { return '<div class="gift-box' + (c.usable ? "" : " off") + '"><div class="gift-ico"><i class=wi-gift aria-hidden=true></i></div><div><div class="gift-code">' + esc(c.code) + '</div><p>' + esc(c.percent) + '% off WE certified PoSH courses' + (c.expires_at ? " · valid till " + fmt(c.expires_at) : "") + ' · ' + (c.used ? "already used" : (c.usable ? "ready to use" : "expired")) + '</p>' + (c.usable ? '<button class="btn sm ghost" data-copy="' + esc(c.code) + '">Copy code</button> <a class="btn sm" href="elearning.html#paid">Use on a course →</a>' : "") + '</div></div>'; }).join("");
-      sw.innerHTML = '<div class="student-dash"><div class="sd-head"><div><span class="eyebrow">WE STUDENT AREA</span><h1>Hello, ' + esc(d.learner.name.split(" ")[0]) + '</h1><p class="small">' + esc(d.learner.email) + '</p></div><button class="btn ghost sm" id="slOut">Sign out</button></div>' +
+      sw.innerHTML = '<div class="student-dash"><div class="sd-head"><div><span class="eyebrow">WE STUDENT AREA</span><h1>Hello, ' + esc(d.learner.name.split(" ")[0]) + '</h1><p class="small">' + esc(d.learner.name) + ' · ' + esc(d.learner.email) + ' · <button type="button" class="linkbtn" data-namefix="">Name spelt wrong?</button></p></div><button class="btn ghost sm" id="slOut">Sign out</button></div>' +
         '<h2 class="sd-h">My courses</h2>' + (courseCards || '<p>No courses yet.</p>') + (more ? '<div class="sc-mores">' + more + '</div>' : '') +
         (cps ? '<h2 class="sd-h">My discount codes</h2>' + cps : '') +
-        '<h2 class="sd-h">My certificates</h2>' + (certs ? '<div class="tablewrap"><table class="sd-table"><thead><tr><th>Course</th><th>Awarded</th><th>Score</th><th></th></tr></thead><tbody>' + certs + '</tbody></table></div>' : '<p class="small">Pass a course’s final assessment (95% or more) to get your certificate.</p>') + '</div>';
+        '<h2 class="sd-h">My certificates</h2>' + (certs ? '<div class="tablewrap"><table class="sd-table"><thead><tr><th>Course</th><th>Awarded</th><th>Score</th><th></th></tr></thead><tbody>' + certs + '</tbody></table></div>' : '<p class="small">Pass a course’s final assessment (95% or more) to get your certificate.</p>') +
+        '<h2 class="sd-h" id="help">Help &amp; requests</h2><p class="small">Any problem or question – a course, login, certificate, payment, download, training or anything else? Raise a request here. You get a ticket number by email and can follow our reply on this page.</p>' +
+        '<div><button class="btn sm" type="button" id="tkNew">+ Raise a request</button></div><div id="tkForm"></div><div id="tkList"><p class="small">Loading your requests…</p></div></div>';
+      helpDesk(d);
       $("#slOut").addEventListener("click", function () { api("logout", { session: sess && sess.session }).catch(function () {}); put(SK, null); loginView(); });
       $$("[data-copy]", sw).forEach(function (b) { b.addEventListener("click", function () { var t = b.getAttribute("data-copy"); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = "Copied ✓"; }, function () { prompt("Copy this code:", t); }); }); });
       $$("[data-resume]", sw).forEach(function (b) { b.addEventListener("click", function () {

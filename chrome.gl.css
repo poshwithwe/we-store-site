@@ -678,3 +678,17 @@ i[class^="wi-"]{display:inline-block;flex:none;width:1.1em;height:1.1em;vertical
 .pc-ticks li+li:before{content:"·";margin-right:10px;color:#ff9cce}
 .wx-nav .wx-dropmenu a,.wx-dropmenu a{grid-template-columns:1fr!important;grid-template-rows:auto auto;column-gap:0;row-gap:2px}
 .wx-dropmenu a b,.wx-dropmenu a small{grid-column:1}
+/* Help & requests (support tickets) – student area, 23 Dec 2026 */
+.sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.lms-msg.ok{color:#137a3c;background:#e3f8ea;padding:10px 12px;border-radius:10px}
+.tk-form{background:#fff;border:1px solid #DDE6EE;border-radius:14px;padding:16px;margin:12px 0;display:grid;gap:6px;max-width:640px}
+.tk-form label{font-weight:700;font-size:14px;margin-top:6px}
+.tk-form input,.tk-form select,.tk-form textarea{width:100%;padding:10px 12px;border:1px solid #c9d6e2;border-radius:10px;font:inherit;box-sizing:border-box}
+.tk-form [hidden]{display:none!important}
+.tk-btns{margin-top:8px}
+.tk-item{background:#fff;border:1px solid #DDE6EE;border-radius:14px;padding:12px 14px;margin:10px 0}
+.tk-item summary{cursor:pointer;line-height:1.5}
+.tk-msg{margin:10px 0;padding:10px 12px;border-radius:10px;background:#F4F7FA;font-size:14px}
+.tk-msg.we{background:#EAF6FD}
+.tk-reply{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.tk-reply textarea{flex:1 1 260px;padding:8px 10px;border:1px solid #c9d6e2;border-radius:10px;font:inherit}
