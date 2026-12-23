@@ -60,9 +60,14 @@ window.WE_CATALOG = [
     desc: "13 ready-to-use PoSH documents in Word and PDF. Secure download link by email after payment.",
     includes: ["PoSH Policy template", "IC order formats, appointment letters and notices", "IC meeting agenda and minutes", "Training records, acknowledgements and posters", "IC annual report and Board's Report disclosure", "Compliance checklist and SHe-Box guide"] },
 
+  { id: "shebox-reg", img: "img/st-laptop-docs.jpg", cat: "compliance", icon: "<i class=wi-layers aria-hidden=true></i>", name: "SHe-Box Registration (done for you)", more: "shebox-registration.html",
+    price: 4999, unit: "per organisation · 1 year updates", badge: "New",
+    desc: "WE registers your organisation, Nodal Officer and Internal Committee on the Government SHe-Box portal.",
+    includes: ["Organisation and Nodal Officer registration", "Internal Committee details added", "IC constitution order and display notice", "Updates for member changes for 1 year"] },
+
   { id: "annual-format", img: "img/st-office-desks.jpg", cat: "compliance", icon: "<i class=wi-doc aria-hidden=true></i>", name: "PoSH Annual Report Format – State & District-wise", more: "posh-annual-report-format.html",
     price: 199, unit: "per format · Word file", badge: "New", plans: ["Andaman and Nicobar Islands", "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chandigarh", "Chhattisgarh", "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jammu and Kashmir", "Jharkhand", "Karnataka", "Kerala", "Ladakh", "Lakshadweep", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Puducherry", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal"], planLabel: "State / UT", askDistrict: true,
-    desc: "Ready-to-fill Word format for your State and District, with a cover letter to your District Officer. Emailed after payment.",
+    desc: "Ready-to-fill Word format for your State and District, with a cover letter to your District Officer. Secure download link by email after payment.",
     includes: ["Rule 14 annual report, ready to fill", "Cover letter addressed to your District Officer", "Notes from your State / District notices, where published", "Nil-report wording included"] },
 
   { id: "policy-docs", img: "img/st-laptop-docs.jpg", cat: "compliance", icon: "<i class=wi-pen aria-hidden=true></i>", name: "Policy & IC Documentation", more: "posh-policy.html",
@@ -79,6 +84,11 @@ window.WE_CATALOG = [
     price: 24999, from: true, unit: "per year · up to 50 employees", badge: "Limited scope",
     desc: "For organisations that need a focused compliance foundation.",
     includes: ["WE PoSH Kit included (digital download)", "Policy review discussion", "IC constitution checklist", "Basic documentation guidance"] },
+
+  { id: "pocso-school", img: "img/st-training-room.jpg", cat: "packages", icon: "<i class=wi-heart aria-hidden=true></i>", name: "PoCSO School Package (Annual)", more: "pocso-school.html",
+    price: 24999, unit: "per year · per school", badge: "New",
+    desc: "Child protection for schools under the PoCSO Act, 2012 – policy, training, reporting and student awareness.",
+    includes: ["Child protection policy and code of conduct", "Staff and teacher PoCSO training", "Mandatory reporting process, register and formats", "Age-appropriate student awareness session"] },
 
   { id: "pkg-training", img: "img/st-trainer.jpg", cat: "packages", icon: "<i class=wi-target aria-hidden=true></i>", name: "Training & Awareness Package", more: "service-areas.html",
     price: 19999, badge: "Most requested",
