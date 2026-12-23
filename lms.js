@@ -31,6 +31,85 @@
     });
     flush(); return out.join("\n");
   }
+// WE scenario format (Step 8.3). Lines:
+  //   # id            start of a scene (the first scene is where the learner starts)
+  //   # id *          a good ending      # id !   an ending that needs improvement
+  //   @Name: words    a person speaking (speech bubble)
+  //   ? words         the question for this scene
+  //   - choice -> id | feedback shown after choosing
+  //   anything else   narration
+  function weScenario(src) {
+    var scenes = {}, order = [], cur = null, errs = [];
+    String(src || "").replace(/\r/g, "").split("\n").forEach(function (raw, n) {
+      var l = raw.trim(), m; if (!l) return;
+      if ((m = l.match(/^#\s*([a-z0-9][a-z0-9-]{0,30})\s*([*!])?\s*$/i))) {
+        var id = m[1].toLowerCase(); if (scenes[id]) errs.push("Scene \"" + id + "\" is used twice.");
+        cur = scenes[id] = { id: id, end: m[2] === "*" ? "good" : m[2] === "!" ? "poor" : "", lines: [], ask: "", choices: [] }; order.push(id); return;
+      }
+      if (!cur) { errs.push("Line " + (n + 1) + ": start with a scene line like \"# start\"."); return; }
+      if ((m = l.match(/^-\s*(.+?)\s*->\s*([a-z0-9][a-z0-9-]{0,30})\s*(?:\|\s*(.*))?$/i))) { cur.choices.push({ label: m[1], next: m[2].toLowerCase(), feedback: m[3] || "" }); return; }
+      if ((m = l.match(/^\?\s*(.+)$/))) { cur.ask = m[1]; return; }
+      if ((m = l.match(/^@([^:]{1,30}):\s*(.+)$/))) { cur.lines.push({ who: m[1].trim(), text: m[2] }); return; }
+      cur.lines.push({ who: "", text: l });
+    });
+    if (!order.length && String(src || "").trim()) errs.push("No scenes found.");
+    if (order.length > 40) errs.push("At most 40 scenes.");
+    var ends = 0;
+    order.forEach(function (id) { var s = scenes[id];
+      if (s.end) { ends++; if (s.choices.length) errs.push("Ending \"" + id + "\" cannot have choices."); return; }
+      if (!s.choices.length) errs.push("Scene \"" + id + "\" needs at least one choice (\"- choice -> scene\") or must be an ending (\"# " + id + " *\").");
+      if (s.choices.length > 6) errs.push("Scene \"" + id + "\": at most 6 choices.");
+      s.choices.forEach(function (c) { if (!scenes[c.next]) errs.push("Scene \"" + id + "\": choice goes to \"" + c.next + "\", which does not exist."); });
+    });
+    if (order.length && !ends) errs.push("Add at least one ending (\"# name *\" or \"# name !\").");
+    return { start: order[0] || "", scenes: scenes, order: order, errors: errs };
+  }
+  // Minimum reading time for a lesson (same rule on the WE server): 40% of reading at 250 words a minute, 15 s to 2 min.
+  var lessonMin = function (l) { var w = String((l && l.body) || "").split(/\s+/).filter(Boolean).length; return Math.min(120, Math.max(15, Math.round(w / 250 * 60 * 0.4))); };
+  // Interactive scenario / IC simulation. onEnd("good"|"poor") when the learner reaches an ending.
+  function scenarioBox(host, src, onEnd) {
+    var S = weScenario(src); if (S.errors.length || !S.start) { host.innerHTML = ""; return false; }
+    var steps = 0;
+    var show = function (id, fb) {
+      var s = S.scenes[id]; steps++;
+      var lines = s.lines.map(function (x) {
+        return x.who ? '<div class="scn-say"><span class="scn-av" aria-hidden="true">' + esc(x.who.charAt(0).toUpperCase()) + '</span><div><b>' + esc(x.who) + '</b><p>' + esc(x.text) + '</p></div></div>' : '<p class="scn-nar">' + esc(x.text) + '</p>';
+      }).join("");
+      host.innerHTML = '<div class="scn-card scn-in" tabindex="-1">' + (fb ? '<div class="scn-fb">' + esc(fb) + '</div>' : "") + lines +
+        (s.end ? '<div class="scn-end ' + s.end + '">' + (s.end === "good" ? "✓ Good outcome" : "Think again – this route does not follow the law or good practice") + '</div><button type="button" class="btn ghost sm" data-scn-restart>↺ Try the scenario again</button>'
+          : (s.ask ? '<p class="scn-ask">' + esc(s.ask) + '</p>' : "") + '<div class="scn-choices">' + s.choices.map(function (c, k) { return '<button type="button" class="scn-choice" data-scn-k="' + k + '">' + esc(c.label) + '</button>'; }).join("") + '</div>') + '</div>';
+      var card = $(".scn-card", host); if (steps > 1) card.focus({ preventScroll: false });
+      $$("[data-scn-k]", host).forEach(function (b) { b.addEventListener("click", function () { var c = s.choices[+b.getAttribute("data-scn-k")]; show(c.next, c.feedback); }); });
+      var r = $("[data-scn-restart]", host); if (r) r.addEventListener("click", function () { show(S.start, ""); });
+      if (s.end && onEnd) onEnd(s.end);
+    };
+    show(S.start, ""); return true;
+  }
+  // WE Mentor: ready answers approved by WE (no AI service, no cost).
+  var STOP = "a an and are as at be by can do does for from how i if in is it its me my of on or should the to was what when where which who why will with you your".split(" ");
+  var words = function (s) { return String(s || "").toLowerCase().replace(/[^a-z0-9\u0900-\u0a7f ]+/g, " ").split(/\s+/).filter(function (w) { return w.length > 1 && STOP.indexOf(w) < 0; }); };
+  function mentorOpen(list) {
+    var bd = document.createElement("div"); bd.className = "mentor-bg";
+    bd.innerHTML = '<div class="mentor" role="dialog" aria-modal="true" aria-labelledby="mtTitle"><button type="button" class="mentor-x" aria-label="Close">✕</button><span class="eyebrow">WE MENTOR</span><h2 id="mtTitle">Ask a question about this course</h2>' +
+      '<form class="mentor-f"><label for="mtQ" class="sr-only">Your question</label><input id="mtQ" autocomplete="off" placeholder="e.g. Can the IC hold the inquiry online?" maxlength="200"/><button class="btn sm" type="submit">Ask</button></form><div id="mtOut" aria-live="polite"></div>' +
+      '<p class="small muted">Ready answers written by WE. For legal advice on your own case, please <a href="consultation.html">book a consultation</a>.</p></div>';
+    document.body.appendChild(bd);
+    var close = function () { bd.remove(); document.removeEventListener("keydown", esc2); }, esc2 = function (e) { if (e.key === "Escape") close(); };
+    document.addEventListener("keydown", esc2);
+    bd.addEventListener("click", function (e) { if (e.target === bd || e.target.closest(".mentor-x")) close(); });
+    var out = $("#mtOut", bd);
+    var card = function (x) { return '<details class="mentor-a"><summary>' + esc(x.q) + '</summary>' + String(x.a).split(/\n\s*\n/).map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + "</details>"; };
+    var suggest = function () { out.innerHTML = '<p class="small"><b>Common questions</b></p>' + list.slice(0, 6).map(card).join(""); };
+    suggest();
+    $(".mentor-f", bd).addEventListener("submit", function (e) {
+      e.preventDefault(); var q = words($("#mtQ", bd).value); if (!q.length) { suggest(); return; }
+      var scored = list.map(function (x) { var wq = words(x.q), wa = words(x.a), s = 0; q.forEach(function (w) { if (wq.indexOf(w) > -1) s += 2; else if (wa.indexOf(w) > -1) s += 1; }); return { x: x, s: s }; })
+        .filter(function (r) { return r.s > 0; }).sort(function (a, b) { return b.s - a.s; }).slice(0, 3);
+      out.innerHTML = scored.length ? scored.map(function (r) { return card(r.x); }).join("").replace("<details ", "<details open ")
+        : '<p>WE Mentor does not have a ready answer for that yet. <a href="support.html">Raise a request</a> and the WE team will reply.</p>';
+    });
+    setTimeout(function () { $("#mtQ", bd).focus(); }, 30);
+  }
   var ytId = function (u) { var m = String(u || "").match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{6,})/); return m ? m[1] : ""; };
   // A course from the server → the shape the player uses.
   function normCourse(c) {
@@ -214,7 +293,7 @@
       var bar = fx ? '<div class="lms-focusbar"><a class="lfb-brand" href="elearning.html" title="WE e-learning"><img src="we-logo.png" alt="WE" width="34" height="34"/><span>' + esc(course.title) + '</span></a><span class="lfb-who">' + esc(fx.email || "") + '</span><a class="btn ghost sm" href="elearning.html" id="lmsExit">Exit course</a><button type="button" class="btn ghost sm" id="lmsOut">Log out</button></div>' : '';
       root.innerHTML = bar + '<div class="lms"><aside class="lms-side"><div class="lms-course"><span class="lms-ico">' + course.icon + '</span><div><b>' + esc(course.title) + '</b><small>' + esc(course.audience) + ' · ' + esc(course.duration) + '</small></div></div>' +
         '<div class="lms-prog"><div class="lms-prog-top"><span>Your progress</span><b>' + p + '%</b></div><div class="lms-bar"><i style="width:' + p + '%"></i></div>' + (st.learner ? '<small>Learner: ' + esc(st.learner.name) + '</small>' : '') + '</div>' +
-        '<nav class="lms-list">' + items + '</nav>' + (st.cert ? '<a class="btn gold block" href="' + certUrl(st.cert) + '"><i class=wi-cap aria-hidden=true></i> View certificate</a>' : '') + '</aside>' +
+        '<nav class="lms-list">' + items + '</nav>' + (course.mentor && course.mentor.length && st.learner ? '<button type="button" class="btn ghost block lms-mentor" id="mentorBtn">💬 Ask WE Mentor</button>' : '') + (st.cert ? '<a class="btn gold block" href="' + certUrl(st.cert) + '"><i class=wi-cap aria-hidden=true></i> View certificate</a>' : '') + '</aside>' +
         '<section class="lms-main">' + inner + '</section></div>';
     };
 
@@ -272,19 +351,44 @@
     var renderLesson = function (i) {
       view = i; var l = course.lessons[i], done = st.done.indexOf(i) > -1;
       var opts = (l.check ? l.check.options : []).map(function (o, j) { return '<label class="opt"><input type="radio" name="chk" value="' + j + '"/> <span>' + esc(o) + '</span></label>'; }).join("");
+      var minS = lessonMin(l), t0 = Date.now(), seenEnd = false, scnDone = !l.scenario;
       shell('<div class="lms-card"><div class="lms-step">Lesson ' + (i + 1) + ' of ' + N + '</div><h1 class="lms-title">' + esc(l.title) + '</h1><div class="lms-content">' + l.html + '</div>' +
+        (l.scenario ? '<section class="lms-scn" aria-label="Scenario"><div class="scn-head"><span class="eyebrow">PRACTICE SCENARIO</span><small>Choose what you would do. You can try again as often as you like.</small></div><div id="scnHost" aria-live="polite"></div></section>' : '') +
+        '<span id="lessonEnd" aria-hidden="true"></span>' +
         (l.check ? '<div class="lms-check"><b>Quick check</b><p>' + esc(l.check.q) + '</p>' + opts + '<div class="lms-msg" id="chkMsg"></div></div>' : '') +
         '<div class="lms-nav">' + (i > 0 ? '<button class="btn ghost" data-go="' + (i - 1) + '">← Previous</button>' : '<span></span>') +
         '<button class="btn" id="complete">' + (done ? (i < N - 1 ? "Next lesson →" : "Go to final assessment →") : "Check & complete lesson →") + '</button></div></div>');
-      $("#complete").addEventListener("click", function () {
+      if (l.scenario && !scenarioBox($("#scnHost"), l.scenario, function () { if (!scnDone) { scnDone = true; gate(); } })) scnDone = true;
+      var btn = $("#complete"), gateEl = document.createElement("p"); gateEl.className = "lms-gate small";
+      if (!done) btn.parentNode.parentNode.insertBefore(gateEl, btn.parentNode);
+      var left = function () { return Math.max(0, minS - Math.floor((Date.now() - t0) / 1000)); };
+      var gate = function () {
+        if (done) return true;
+        var need = [];
+        if (left() > 0) need.push("spend " + left() + " more second" + (left() === 1 ? "" : "s") + " on this lesson");
+        if (!seenEnd) need.push("read to the end of the lesson");
+        if (!scnDone) need.push("finish the practice scenario");
+        gateEl.textContent = need.length ? "To complete this lesson: " + need.join(", ") + "." : "";
+        btn.setAttribute("aria-disabled", need.length ? "true" : "false"); btn.classList.toggle("is-wait", !!need.length);
+        return !need.length;
+      };
+      if ("IntersectionObserver" in window) { var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { seenEnd = true; io.disconnect(); gate(); } }); }); io.observe($("#lessonEnd")); } else seenEnd = true;
+      var gt = setInterval(function () { if (!document.body.contains(btn)) { clearInterval(gt); return; } gate(); }, 1000); gate();
+      btn.addEventListener("click", function () {
+        if (!done && !gate()) { gateEl.classList.add("bad"); gateEl.setAttribute("role", "alert"); return; }
         if (!done && l.check) {
           var c = $('input[name="chk"]:checked'), m = $("#chkMsg");
           if (!c) { m.className = "lms-msg bad"; m.textContent = "Choose an answer to complete this lesson."; return; }
           if (+c.value !== l.check.answer) { m.className = "lms-msg bad"; m.textContent = "Not quite — re-read the lesson above and try again."; return; }
         }
-        if (!done) { st.done.push(i); save(); syncProgress(); }
-        if (i < N - 1) renderLesson(i + 1); else renderQuiz();
-        window.scrollTo({ top: root.offsetTop - 90, behavior: "smooth" });
+        var next = function () { clearInterval(gt); if (i < N - 1) renderLesson(i + 1); else renderQuiz(); window.scrollTo({ top: root.offsetTop - 90, behavior: "smooth" }); };
+        if (done) { next(); return; }
+        if (!st.token) { st.done.push(i); save(); next(); return; }
+        btn.disabled = true;
+        api("progress", { token: st.token, lessons_done: i + 1, seconds: flush() }).then(function () { st.done.push(i); save(); next(); }, function (err) {
+          btn.disabled = false; var m = $("#chkMsg") || gateEl; m.className = "lms-msg bad";
+          m.textContent = err.offline ? "Could not reach WE to save this lesson. Please check your connection and try again." : err.message;
+        });
       });
     };
 
@@ -350,6 +454,7 @@
       shell('<div class="lms-card center"><div class="result-ring"><b>' + (st.best || 100) + '%</b><small>passed</small></div><h1 class="lms-title">Course completed</h1><p>Well done, ' + esc(st.learner.name) + '. You can revisit any lesson from the menu.</p><p><span class="refid">' + esc(st.cert) + '</span></p>' + couponBox() + '<div class="btns" style="justify-content:center"><a class="btn gold" href="' + certUrl(st.cert) + '"><i class=wi-cap aria-hidden=true></i> View certificate</a><a class="btn ghost" href="elearning.html#paid">Explore certified courses</a></div></div>');
     };
     var quizListen = false;
+    root.addEventListener("click", function (e) { if (e.target.closest("#mentorBtn")) mentorOpen(course.mentor || []); });
     root.addEventListener("click", function (e) {   // Log out from inside the course
       if (!e.target.closest("#lmsOut")) return;
       var x = session(); api("logout", { session: x && x.session }).catch(function () {});

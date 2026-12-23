@@ -698,3 +698,26 @@ i[class^="wi-"]{display:inline-block;flex:none;width:1.1em;height:1.1em;vertical
 .academy-cover{display:flex;align-items:center;justify-content:center;min-height:180px;background:linear-gradient(135deg,#EAF6FD,#cfe6f5)}.academy-ico{font-size:54px}
 html .lms-step{color:#1f6fae}
 details.lms-tr{margin:-6px 0 18px;border:1px solid #dbe7f1;border-radius:12px;padding:10px 14px;background:#f7fbfe}details.lms-tr summary{cursor:pointer;font-weight:700;color:#0b2a4a}details.lms-tr p{line-height:1.65;margin:10px 0}
+/* Step 8.3: practice scenarios, lesson completion rules, WE Mentor */
+.lms-scn{margin:22px 0;border:1px solid #cfe2f1;border-radius:16px;background:linear-gradient(180deg,#f4faff,#fff);padding:16px 18px}
+.scn-head{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin-bottom:10px}.scn-head small{color:#4f5d68}
+.scn-card{outline:none}.scn-in{animation:scnIn .45s ease both}
+@keyframes scnIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.scn-in{animation:none}}
+.scn-say{display:flex;gap:10px;align-items:flex-start;margin:10px 0}.scn-say>div{background:#fff;border:1px solid #dbe7f1;border-radius:4px 14px 14px 14px;padding:8px 12px;box-shadow:0 2px 8px rgba(8,28,59,.05);max-width:88%}
+.scn-say b{font-size:13px;color:#1f6fae}.scn-say p{margin:2px 0 0}
+.scn-av{flex:0 0 34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#0b2a4a;color:#fff;font-weight:800}
+.scn-nar{color:#33414c;font-style:italic}.scn-ask{font-weight:700;color:#0b2a4a;margin:14px 0 8px}
+.scn-choices{display:grid;gap:8px}.scn-choice{text-align:left;font:inherit;padding:11px 14px;border:1px solid #bcd0e0;border-radius:12px;background:#fff;color:#0b2a4a;cursor:pointer}
+.scn-choice:hover,.scn-choice:focus-visible{border-color:#1f6fae;background:#eef6fc;outline:none;box-shadow:0 0 0 3px rgba(31,111,174,.18)}
+.scn-fb{background:#fff8e6;border-left:4px solid #b7791f;border-radius:8px;padding:9px 12px;margin-bottom:10px;color:#4a3a12}
+.scn-end{margin:12px 0 8px;padding:10px 12px;border-radius:10px;font-weight:700}.scn-end.good{background:#e7f6ee;color:#14633f}.scn-end.poor{background:#fdecee;color:#9b1c2c}
+.lms-gate{margin:12px 0 0;color:#4f5d68}.lms-gate.bad{color:#9b1c2c;font-weight:600}
+#complete.is-wait{opacity:.6}
+.lms-mentor{margin-top:12px;width:100%}
+.mentor-bg{position:fixed;inset:0;z-index:1000;background:rgba(8,28,59,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.mentor{position:relative;background:#fff;border-radius:18px;max-width:560px;width:100%;max-height:86vh;overflow:auto;padding:22px 22px 16px;box-shadow:0 20px 60px rgba(8,28,59,.3)}
+.mentor h2{margin:4px 0 12px;font-size:22px}.mentor-x{position:absolute;top:10px;right:12px;border:0;background:none;font-size:20px;cursor:pointer;color:#0b2a4a;padding:6px}
+.mentor-f{display:flex;gap:8px;margin-bottom:10px}.mentor-f input{flex:1;font:inherit;padding:10px 12px;border:1px solid #bcd0e0;border-radius:10px;min-width:0}
+.mentor-a{border:1px solid #dbe7f1;border-radius:10px;padding:8px 12px;margin:8px 0}.mentor-a summary{cursor:pointer;font-weight:700;color:#0b2a4a}.mentor-a p{line-height:1.6}
+.sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
