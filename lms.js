@@ -36,9 +36,12 @@
   function normCourse(c) {
     var old = COURSES[c.id] || {};
     c.icon = c.icon || old.icon || BOOK;
+    if (c.locked) { c.quiz = new Array(c.questions || 0).fill({ q: "", options: [] }); c.lessons.forEach(function (l) { l.html = ""; l.check = null; }); return c; }   // outline before sign-in (Step 8.2)
     c.lessons.forEach(function (l) {
       var v = ytId(l.video);
-      l.html = (v ? '<div class="lms-vid"><iframe src="https://www.youtube-nocookie.com/embed/' + esc(v) + '?rel=0" title="' + esc(l.title) + ' (video)" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>' : "") + weLesson(l.body);
+      l.html = (v ? '<div class="lms-vid"><iframe src="https://www.youtube-nocookie.com/embed/' + esc(v) + '?rel=0&amp;cc_load_policy=1&amp;cc_lang_pref=en" title="' + esc(l.title) + ' (video)" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>' : "") +
+        (l.transcript ? '<details class="lms-tr"><summary>Read the video transcript</summary>' + String(l.transcript).replace(/\r/g, "").split(/\n\s*\n/).map(function (p) { return "<p>" + esc(p.trim()) + "</p>"; }).join("") + "</details>" : "") +
+        weLesson(l.body);
     });
     return c;
   }
@@ -166,11 +169,14 @@
     var notFound = function () { root.innerHTML = '<div class="empty"><h3>Course not found</h3><p><a href="elearning.html">Back to e-learning</a></p></div>'; };
     if (!/^[a-z0-9][a-z0-9-]{1,38}$/.test(cid)) { notFound(); return; }
     root.innerHTML = '<div class="lms-card center" style="max-width:520px;margin:40px auto"><p>Loading course…</p></div>';
-    api("course", { id: cid }).then(function (j) { course = normCourse(j.course); runPlayer(); }, function (err) {
-      if (err.status === 404) { notFound(); return; }
-      if (COURSES[cid] && !COURSES[cid].fromCatalog) { course = COURSES[cid]; runPlayer(); return; }   // server busy: show the built-in copy (marking still needs the server)
-      root.innerHTML = '<div class="empty"><h3>Could not load the course</h3><p>Please check your connection and <a href="">try again</a>.</p></div>';
-    });
+    var sx = get(SK, null), loadCourse = function (withLogin) {
+      return api("course", { id: cid, session: withLogin && sx && sx.session ? sx.session : undefined });
+    };
+    loadCourse(true).catch(function (err) { if (err.status === 401) { put(SK, null); sx = null; return loadCourse(false); } throw err; })
+      .then(function (j) { course = normCourse(j.course); runPlayer(); }, function (err) {
+        if (err.status === 404) { notFound(); return; }
+        root.innerHTML = '<div class="empty"><h3>Could not load the course</h3><p>Please check your connection and <a href="">try again</a>.</p></div>';
+      });
   }
   function runPlayer() {
     PASS = course.pass_mark || PASS;
@@ -223,11 +229,18 @@
       var x = session(); if (!x) { renderStart(); askLogin(then === "quiz"); return; }
       if (st.learner && st.learner.email && String(st.learner.email).toLowerCase() !== String(x.email || "").toLowerCase()) st = { learner: null, done: [], passed: false, best: 0, attempts: 0, cert: null };
       var go = function () {
+        if (course.locked) {   // Step 8.2: lessons are sent only to a signed-in learner
+          api("course", { id: cid, session: x.session }).then(function (j) { course = normCourse(j.course); go(); }, function (err) {
+            if (err.status === 401) { put(SK, null); renderStart(); askLogin(then === "quiz"); return; }
+            renderStart(err.offline ? "Could not reach WE. Please check your connection and try again." : err.message);
+          });
+          return;
+        }
         if (st.passed && st.cert) completed();
         else if (then === "quiz" || st.done.length >= N) { if (st.done.length >= N) renderQuiz(); else renderLesson(Math.min(st.done.length, N - 1)); }
         else renderLesson(Math.min(st.done.length, N - 1));
       };
-      if (st.token && st.learner && st.sessionEmail === x.email) { go(); return; }
+      if (st.token && st.learner && st.sessionEmail === x.email && !course.locked) { go(); return; }
       root.innerHTML = '<div class="lms-card center" style="max-width:520px;margin:40px auto"><p>Opening your course…</p></div>';
       var track = {}; try { track = window.WE_LEAD ? window.WE_LEAD.get() : {}; } catch (err) {}
       api("enrol", { course: cid, session: x.session, track: track }).then(function (j) {
@@ -347,6 +360,7 @@
     root.addEventListener("click", function (e) {
       var b = e.target.closest("[data-go]"); if (!b || b.disabled) return;
       var g = b.getAttribute("data-go");
+      if (course.locked) { openCourse(g === "quiz" ? "quiz" : null); return; }
       if (g === "quiz") { if (st.done.length >= N) { if (!session()) { askLogin(true); return; } renderQuiz(); } } else renderLesson(+g);
       window.scrollTo({ top: root.offsetTop - 90, behavior: "smooth" });
     });
@@ -479,7 +493,7 @@
         '<section class="cert-hero"><div class="ch-ico"><i class=wi-cap aria-hidden=true></i></div><div class="ch-eyebrow">' + (free ? "FREE POSH COURSE" : "WE CERTIFIED COURSE") + '</div>' +
         '<h1>' + esc(c.name) + '’s ' + esc(c.course) + ' certificate</h1>' +
         '<p>Issued by WE – Women Empowerment at Workplace for passing the final assessment of its ' + (free ? "free " : "") + 'course on the PoSH Act, 2013.' + (free ? ' Anyone can take the course at store.poshwithwe.com/elearning.' : '') + '</p>' +
-        '<div class="ch-chips">' + (course && course.quiz.length ? '<span>' + course.quiz.length + ' questions</span>' : '') + '<span>Pass mark ' + PASS + '%</span>' + (free ? '<span>Free</span>' : '') + '</div></section>' +
+        '<div class="ch-chips">' + (course && (course.questions || course.quiz.length) ? '<span>' + (course.questions || course.quiz.length) + ' questions</span>' : '') + '<span>Pass mark ' + PASS + '%</span>' + (free ? '<span>Free</span>' : '') + '</div></section>' +
         '<div class="cert-body">' + badge +
         '<div class="cert-frame"><img id="certImg" alt="Certificate of completion for ' + esc(c.name) + '"/></div>' +
         '<div class="cert-facts"><div><small>AWARDED TO</small><b>' + esc(c.name) + '</b></div><div><small>COURSE</small><b>' + esc(c.course) + '</b></div><div><small>SCORE</small><b>' + (c.score != null ? c.score + '%' : '—') + '</b></div><div><small>AWARDED ON</small><b>' + esc(fmtDate(c.date)) + '</b></div><div><small>CREDENTIAL ID</small><b>' + esc(c.id) + '</b></div></div>' +
