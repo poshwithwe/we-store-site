@@ -264,6 +264,7 @@
   function runPlayer() {
     PASS = course.pass_mark || PASS;
     if (course.lang) root.setAttribute("lang", course.lang);   // Step 8.5: correct reading for screen readers and fonts
+    try { if (course.title) document.title = course.title + (course.free === false ? " | WE Certified Course" : " | Free PoSH Course | WE"); } catch (e) {}
     if (!$("#lmsFocusCss")) { var fcss = document.createElement("style"); fcss.id = "lmsFocusCss";
       fcss.textContent = "html.lms-focus .wx-topbar,html.lms-focus .wx-header,html.lms-focus .wx-footer,html.lms-focus .wx-float,html.lms-focus .wx-mnav,html.lms-focus .wx-cd,html.lms-focus .crumbs,html.lms-focus .lms-hide-focus{display:none!important}" +
         "html.lms-focus body{padding:0!important;background:#f4f8fc}html.lms-focus #lms{max-width:1280px;margin:0 auto;padding:0 14px 30px}html.lms-focus section.section{padding-top:0!important}" +

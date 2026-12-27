@@ -304,18 +304,27 @@
       hidden.value = txt.join("\n") + "\nEstimated total: " + money(sub) + (quotes ? " + quote items" : "");
     };
     // Coupon: checked on the WE server against your email and cart (prices come from the server, not this page)
-    co.addEventListener("click", function (e) {
-      if (!e.target.closest("#couponApply")) return;
+    // returns a promise: true = a valid coupon is applied, false = not applied (message shown)
+    var applyCoupon = function () {
       var code = ($("#couponCode").value || "").trim().toUpperCase(), em = ($("#f_email") || {}).value || "", msg = $("#couponMsg");
-      if (!code) { window.WE_COUPON = null; drawC(); return; }
-      if (!C.learningUrl) { msg.textContent = "Coupons are not available right now."; return; }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.trim())) { msg.textContent = "Please enter your email in the form first — coupons are checked against it."; $("#f_email") && $("#f_email").focus(); return; }
+      if (!code) { window.WE_COUPON = null; drawC(); return Promise.resolve(false); }
+      if (!C.learningUrl) { msg.textContent = "Coupons are not available right now."; return Promise.resolve(false); }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.trim())) { msg.textContent = "Please enter your email in the form first — coupons are checked against it."; $("#f_email") && $("#f_email").focus(); return Promise.resolve(false); }
       msg.textContent = "Checking…";
-      fetch(C.learningUrl, { method: "POST", headers: { "content-type": "application/json", apikey: C.enquiryKey || "" }, body: JSON.stringify({ action: "coupon_check", code: code, email: em.trim(), items: Cart.read().map(function (l) { return { id: l.id, qty: l.qty, plan: l.plan || "" }; }) }) })
+      return fetch(C.learningUrl, { method: "POST", headers: { "content-type": "application/json", apikey: C.enquiryKey || "" }, body: JSON.stringify({ action: "coupon_check", code: code, email: em.trim(), items: Cart.read().map(function (l) { return { id: l.id, qty: l.qty, plan: l.plan || "" }; }) }) })
         .then(function (r) { return r.json(); })
-        .then(function (j) { window.WE_COUPON = { code: code, email: em.trim(), result: j }; drawC(); if (!(j.coupon && j.coupon.valid)) { window.WE_COUPON.result = null; $("#couponMsg").textContent = (j.coupon && j.coupon.message) || j.error || "This coupon code is not valid."; } })
-        .catch(function () { msg.textContent = "Could not check the coupon. Please try again."; });
-    });
+        .then(function (j) { window.WE_COUPON = { code: code, email: em.trim(), result: j }; drawC(); if (!(j.coupon && j.coupon.valid)) { window.WE_COUPON.result = null; $("#couponMsg").textContent = (j.coupon && j.coupon.message) || j.error || "This coupon code is not valid."; return false; } return true; })
+        .catch(function () { $("#couponMsg").textContent = "Could not check the coupon. Please try again."; return false; });
+    };
+    // a code typed but not applied yet (customer pressed Buy now / Send straight away)
+    window.WE_PENDING_COUPON = function () {
+      var ci = $("#couponCode"), cc = ci ? (ci.value || "").trim().toUpperCase() : "";
+      if (!cc) return null;
+      var w = window.WE_COUPON, em = (($("#f_email") || {}).value || "").trim();
+      if (w && w.result && w.code === cc && w.email === em) return null;
+      return applyCoupon;
+    };
+    co.addEventListener("click", function (e) { if (e.target.closest("#couponApply")) applyCoupon(); });
     co.addEventListener("click", function (e) {
       var b = e.target.closest("[data-q]"); if (b) { Cart.qty(b.getAttribute("data-id"), +b.getAttribute("data-q")); return; }
       var r = e.target.closest("[data-rm]"); if (r) Cart.remove(r.getAttribute("data-rm"));
@@ -402,7 +411,7 @@
   });
 
   /* ---------- website settings from WE admin (pop-up timer, countdown bar) ---------- */
-  var SITE_DEF = { popup: { enabled: true, first_delay: C.popupDelaySeconds || 15, repeat_every: 180, max_per_visit: 3 }, countdown: { enabled: true, annual_report_link: "posh-annual-report-format.html", audit_link: "store.html?q=audit" } };
+  var SITE_DEF = { popup: { enabled: true, first_delay: C.popupDelaySeconds || 15, repeat_every: 180, max_per_visit: 3 }, countdown: { enabled: true, annual_report_link: "/posh-annual-report-format.html", audit_link: "/store.html?q=audit" } };
   var siteSettings = (function () {
     try { var c = JSON.parse(store.sget("we_site_cfg") || "null"); if (c && Date.now() - c.t < 6e5) return Promise.resolve(c.v); } catch (e) {}
     if (!C.learningUrl) return Promise.resolve(SITE_DEF);
@@ -445,7 +454,7 @@
     siteSettings.then(function (cfg) {
       var cd = (cfg && cfg.countdown) || {};
       if (cd.enabled === false) { bar.remove(); clearInterval(iv); return; }
-      $$(".cd-b", bar).forEach(function (a) { var u = cd[a.getAttribute("data-k")]; if (u && /^(https:\/\/|[a-z0-9-]+\.html)/i.test(u)) a.href = u; });
+      $$(".cd-b", bar).forEach(function (a) { var u = cd[a.getAttribute("data-k")]; if (u && /^(https:\/\/|\/?[a-z0-9-]+\.html)/i.test(u)) a.href = /^https:/i.test(u) || u.charAt(0) === "/" ? u : "/" + u; });
     });
   })();
 
@@ -462,7 +471,7 @@
     '<div class="pc-links"><a href="/posh-annual-report-format.html" data-pop-go="annual">Annual report format</a><a href="/posh-training-demo/#demo" data-pop-go="demo">Try e-learning demo</a></div>' +
     '</div></div>';
   var popHTML = '<div class="wx-pop demo-mode" role="dialog" aria-modal="true" aria-labelledby="wxPopDemoTitle"><button class="wx-close" type="button" aria-label="Close">×</button>' + popDemo +
-    '<div class="wx-pop-side"><div class="pop-logo"><img src="we-logo.png" alt="WE" width="64" height="64"/><div><b>WE</b><small>Women Empowerment at Workplace</small></div></div>' +
+    '<div class="wx-pop-side"><div class="pop-logo"><img src="/we-logo.png" alt="WE" width="64" height="64"/><div><b>WE</b><small>Women Empowerment at Workplace</small></div></div>' +
     '<span class="pop-eye">FREE CONSULTATION</span><p class="pop-lead">PoSH training, IC &amp; External Member, policy, SHe-Box, annual report and PoSH audit — talk to an expert.</p>' +
     '<ul class="pop-ticks"><li>Quick response from a PoSH expert</li><li>PAN India support</li><li>Free · no obligation</li></ul>' +
     '<a class="pop-phone" href="tel:+918146405471"><i class=wi-phone aria-hidden=true></i> +91 81464 05471</a></div>' +
@@ -551,6 +560,15 @@
       if (form.querySelector('[name="_gotcha"]') && form.querySelector('[name="_gotcha"]').value) return; // spam bot
       if (form.hasAttribute("data-needs-cart") && !Cart.count()) { toast("Your cart is empty — add a service first."); return; }
       if (!validate(form)) { toast("Please complete the highlighted fields."); return; }
+      var pc = form.hasAttribute("data-needs-cart") && window.WE_PENDING_COUPON && window.WE_PENDING_COUPON();
+      if (pc) {   // apply the typed coupon first, then send; a wrong code stops here with its message
+        var keepBuy = window.WE_BUY_NOW === true;
+        pc().then(function (ok) {
+          if (!ok) { window.WE_BUY_NOW = false; toast("Please check the coupon code (or clear it) and try again."); var cb = $("#couponCode"); if (cb) cb.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+          window.WE_BUY_NOW = keepBuy; if (form.requestSubmit) form.requestSubmit(); else form.querySelector('[type="submit"]').click();
+        });
+        return;
+      }
       var type = form.getAttribute("data-we-form"), id = refId(form.getAttribute("data-prefix") || "WE");
       var c = collect(form), text = summaryText(type, id, c);
       var btn = form.querySelector('[type="submit"]'); if (btn) { btn.disabled = true; btn._t = btn.textContent; btn.textContent = "Sending…"; }
