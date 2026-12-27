@@ -32,13 +32,13 @@ window.WE_CATALOG = [
     price: 19999, unit: "per year", badge: "Pan-India", more: "external-ic-member.html", plans: ["Annual", "Half-yearly", "Quarterly", "Monthly", "Per meeting"],
     planPrices: { "Annual": [19999, "per year · paid once"], "Half-yearly": [10000, "per half-year · ₹20,000 a year"], "Quarterly": [5000, "per quarter · ₹20,000 a year"], "Monthly": [1667, "per month · ₹20,004 a year"], "Per meeting": [null, "Fee per meeting on request"] },
     desc: "Independent External Member who joins IC meetings and inquiries online (video call).",
-    includes: ["Appointment as External Member (term agreed in writing)", "IC meetings and hearings via video call", "Annual fee – pay yearly, half-yearly, quarterly or monthly; per-meeting fee on request"] },
+    includes: ["Appointment as External Member (term agreed in writing)", "IC meetings and hearings via video call"] },
 
   { id: "external-member-inperson", img: "img/st-office-team.jpg", cat: "committee", icon: "<i class=wi-shield aria-hidden=true></i>", name: "External Member — In-person", plans: ["Annual", "Half-yearly", "Quarterly", "Monthly", "Per meeting"], more: "external-ic-member.html",
     price: 29999, unit: "per year + travel",
     planPrices: { "Annual": [29999, "per year + travel · paid once"], "Half-yearly": [15000, "per half-year · ₹30,000 a year"], "Quarterly": [7500, "per quarter · ₹30,000 a year"], "Monthly": [2500, "per month · ₹30,000 a year"], "Per meeting": [null, "Fee per meeting on request"] },
     desc: "Independent External Member who attends IC meetings and inquiries at your premises.",
-    includes: ["Appointment as External Member (term agreed in writing)", "On-site IC meetings and hearings", "Annual fee – pay yearly, half-yearly, quarterly or monthly; per-meeting fee on request", "Travel and stay, if any, confirmed in the quote"] },
+    includes: ["Appointment as External Member (term agreed in writing)", "On-site IC meetings and hearings", "Travel and stay, if any, confirmed in the quote"] },
 
   { id: "inquiry-support", img: "img/st-two-women.jpg", cat: "committee", icon: "<i class=wi-doc aria-hidden=true></i>", name: "Complaint Inquiry Support", more: "corporate-enquiry.html",
     price: 7999, unit: "per case",
@@ -156,12 +156,12 @@ window.WE_CATALOG = [
   /* ---------- FREE RESOURCES — not sold; each card opens the free page ---------- */
   { id: "free-course-awareness", img: "img/st-online-learner.jpg", cat: "free", icon: "<i class=wi-cap aria-hidden=true></i>", name: "Free Course – PoSH Awareness for Employees", more: "learn.html?course=awareness",
     price: 0, unit: "online · free certificate", badge: "Free", link: "learn.html?course=awareness", linkLabel: "Start free",
-    desc: "Free PoSH course with lessons, progress tracking, final assessment and certificate.",
+    desc: "What counts as sexual harassment, where the law applies, how to raise a concern and how to be an active bystander.",
     includes: ["Lessons and progress tracking", "Final assessment", "Free certificate"] },
 
   { id: "free-course-hric", img: "img/st-meeting.jpg", cat: "free", icon: "<i class=wi-scale aria-hidden=true></i>", name: "Free Course – PoSH Basics for HR & IC Members", more: "learn.html?course=hric",
     price: 0, unit: "online · free certificate", badge: "Free", link: "learn.html?course=hric", linkLabel: "Start free",
-    desc: "Free PoSH course with lessons, progress tracking, final assessment and certificate.",
+    desc: "Employer duties, IC constitution, receiving complaints, conducting a fair inquiry and annual reporting.",
     includes: ["Lessons and progress tracking", "Final assessment", "Free certificate"] },
 
   { id: "free-30-point", img: "img/st-laptop-docs.jpg", cat: "free", icon: "<i class=wi-checkc aria-hidden=true></i>", name: "Free 30-Point PoSH Check", more: "assessment.html",
