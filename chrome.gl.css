@@ -735,3 +735,11 @@ html .free-tag.paid-tag{background:#0b2a4a!important;color:#fff!important;box-sh
 .ac-langs{font-size:13px;margin-top:6px}.ac-langs a{color:#1f6fae;font-weight:600}
 /* Step 8.5 fix: paid course badge on e-learning cards (same size as the FREE badge, navy) */
 .academy-cover .tag.paid-tag{top:14px;left:14px;right:auto;width:auto;height:auto;font-size:12px;font-weight:800;letter-spacing:normal;padding:5px 12px;border-radius:999px;line-height:1.65;text-transform:none}
+
+/* Organisation vs individual programmes (shop + checkout) */
+.aud-switch{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px}.aud-lbl{font-weight:700;color:#173b59;font-size:14px;margin-right:4px}
+.aud-switch button{border:1px solid #c7dbeb;background:#fff;color:#173b59;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;min-height:40px}
+.aud-switch button.on{background:#0b2a4a;border-color:#0b2a4a;color:#fff}.aud-switch button:focus-visible{outline:3px solid #529cd9;outline-offset:2px}
+.aud-tag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;margin:0 0 6px}.aud-tag.org{background:#e7f0f8;color:#173b59}.aud-tag.ind{background:#fdeaf3;color:#8a1a4f}
+.person-note{background:#f3f9ff;border:1px solid #c7e0f4;border-radius:12px;padding:10px 14px;color:#173b59;font-size:14px;margin:0 0 14px}
+.form-card .f[hidden],.form-card [hidden]{display:none!important}

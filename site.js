@@ -160,12 +160,14 @@
     return '<article class="product" data-cat="' + esc(p.cat) + '">' +
       (p.img ? '<div class="pimg"><img src="' + esc(p.img) + '" alt="" loading="lazy"/>' + (p.badge ? '<span class="pill gold">' + esc(p.badge) + '</span>' : "") + '<div class="emoji" aria-hidden="true">' + p.icon + '</div></div>'
              : '<div class="top"><div class="emoji" aria-hidden="true">' + p.icon + '</div>' + (p.badge ? '<span class="pill gold">' + esc(p.badge) + '</span>' : "") + '</div>') +
-      '<div class="body"><h3>' + esc(p.name) + '</h3><p>' + esc(p.desc) + '</p><ul>' + p.includes.map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") + '</ul>' +
+      '<div class="body">' + (p.cat !== "free" ? '<span class="aud-tag ' + (p.aud === "individual" ? "ind" : "org") + '">' + (p.aud === "individual" ? "For individuals" : "For organisations") + '</span>' : "") + '<h3>' + esc(p.name) + '</h3><p>' + esc(p.desc) + '</p><ul>' + p.includes.map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") + '</ul>' +
       (p.plans ? '<label class="plan-pick"><span>' + esc(p.planLabel || "Payment plan") + '</span><select data-plan-for="' + esc(p.id) + '">' + p.plans.map(function (o) { return "<option>" + esc(o) + "</option>"; }).join("") + '</select></label>' : "") +
       (p.askDistrict ? '<label class="plan-pick"><span>District</span><input type="text" maxlength="60" data-district-for="' + esc(p.id) + '" placeholder="e.g. Ludhiana" value="' + esc(cartDistrict(p.id)) + '"><small>We address the format to your District Officer</small></label>' : "") +
       (p.pickDate ? '<label class="plan-pick"><span>Preferred date</span><input type="date" data-date-for="' + esc(p.id) + '" min="' + minDate() + '" value="' + esc(cartDate(p.id)) + '"><small>Choose what suits you – WE confirms the batch</small></label>' : "") +
       (p.more && !p.link && noMore !== true && !onPage(p.more) ? '<a class="more-link" href="' + esc(p.more) + '">Know more before you buy <i class=wi-ext aria-hidden=true></i></a>' : "") + '</div>' +
-      '<div class="foot">' + (p.link
+      '<div class="foot">' + (p.soon
+        ? '<span class="pp">' + priceHTML(p) + '</span><a class="btn sm ghost" target="_blank" rel="noopener" href="https://wa.me/' + esc(C.whatsapp || "918146405471") + '?text=' + encodeURIComponent("Hello WE, please tell me when \"" + p.name + "\" opens.") + '">Notify me</a>'
+        : p.link
         ? '<span class="pp"><b>Free</b><small>' + esc(p.unit || "") + '</small></span><a class="btn sm" href="' + esc(p.link) + '" data-free-link="' + esc(p.id) + '">' + esc(p.linkLabel || "Open") + '</a>'
         : p.download
         ? '<span class="pp"><b>Free</b><small>' + esc(p.unit || "") + '</small></span><a class="btn sm" href="' + esc(p.download) + '" download data-free-dl="' + esc(p.id) + '">Download free</a>'
@@ -208,7 +210,10 @@
     var grid = $("#products"), chips = $("#catChips"), q = $("#shopSearch"), countEl = $("#shopCount");
     var cats = [{ id: "all", name: "All services", icon: "<i class=wi-spark aria-hidden=true></i>" }].concat(window.WE_CATEGORIES || []);
     var params = new URLSearchParams(location.search);
-    var active = params.get("cat") || "all";
+    var active = params.get("cat") || "all", aud = /^(org|individual)$/.test(params.get("for") || "") ? params.get("for") : "all";
+    var audOf = function (p) { return p.cat === "free" ? "free" : (p.aud === "individual" ? "individual" : "org"); };
+    var audBox = $("#audChips");
+    if (audBox) audBox.addEventListener("click", function (e) { var b = e.target.closest("[data-aud]"); if (!b) return; aud = b.getAttribute("data-aud"); draw(); syncUrl(); });
     chips.innerHTML = cats.map(function (c) {
       var n = c.id === "all" ? catalog.length : catalog.filter(function (p) { return p.cat === c.id; }).length;
       return '<button type="button" class="chip" data-cat="' + c.id + '"><span>' + c.icon + " " + esc(c.name) + '</span><i>' + n + '</i></button>';
@@ -216,15 +221,16 @@
     var draw = function () {
       var term = (q.value || "").toLowerCase().trim();
       var list = catalog.filter(function (p) {
-        return (active === "all" || p.cat === active) && (!term || (p.name + " " + p.desc + " " + p.includes.join(" ")).toLowerCase().indexOf(term) > -1);
+        return (active === "all" || p.cat === active) && (aud === "all" || audOf(p) === aud) && (!term || (p.name + " " + p.desc + " " + p.includes.join(" ")).toLowerCase().indexOf(term) > -1);
       });
       $$(".chip", chips).forEach(function (c) { c.classList.toggle("on", c.getAttribute("data-cat") === active); });
+      if (audBox) $$("[data-aud]", audBox).forEach(function (b) { var on = b.getAttribute("data-aud") === aud; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
       grid.innerHTML = list.length ? list.map(productCard).join("") : '<div class="empty" style="grid-column:1/-1"><div class="big"><i class=wi-search aria-hidden=true></i></div><h3>No services match</h3><p>Try a different word, or <a href="post-requirement.html">post your requirement</a> and we\'ll suggest the right fit.</p></div>';
       countEl.textContent = list.length + (list.length === 1 ? " service" : " services");
     };
     if (params.get("q")) q.value = params.get("q").slice(0, 60);
     // Choosing a category starts a fresh view (clears the search); typing searches all services.
-    var syncUrl = function () { try { var u = new URL(location.href); u.searchParams.delete("q"); if (active === "all") u.searchParams.delete("cat"); else u.searchParams.set("cat", active); if (q.value.trim()) u.searchParams.set("q", q.value.trim()); history.replaceState(null, "", u.pathname + u.search + u.hash); } catch (err) {} };
+    var syncUrl = function () { try { var u = new URL(location.href); u.searchParams.delete("q"); if (active === "all") u.searchParams.delete("cat"); else u.searchParams.set("cat", active); if (aud === "all") u.searchParams.delete("for"); else u.searchParams.set("for", aud); if (q.value.trim()) u.searchParams.set("q", q.value.trim()); history.replaceState(null, "", u.pathname + u.search + u.hash); } catch (err) {} };
     chips.addEventListener("click", function (e) { var c = e.target.closest(".chip"); if (!c) return; active = c.getAttribute("data-cat"); q.value = ""; draw(); syncUrl(); });
     q.addEventListener("input", function () { if (q.value.trim() && active !== "all") active = "all"; draw(); syncUrl(); });
     document.addEventListener("cartchange", draw);
@@ -250,6 +256,24 @@
   var co = $("#checkout");
   if (co) {
     var lines = $("#cartLines"), tot = $("#cartTotals"), hidden = $("#orderItems"), formWrap = $("#orderFormWrap");
+    // Individual programmes (TTT, IC member courses…): no organisation, employees or delivery questions.
+    var setPerson = function (on) {
+      var f = co.querySelector("form[data-needs-cart]"); if (!f || f._person === on) return; f._person = on;
+      f.classList.toggle("for-person", on);
+      ["f_org_name", "f_employees", "f_gstin", "f_designation", "f_mode"].forEach(function (id) {
+        var el = document.getElementById(id); if (!el) return;
+        var box = el.closest(".f"); if (box) box.hidden = on;
+        if (el._req == null) el._req = el.required;
+        el.required = on ? false : el._req; el.disabled = on;
+      });
+      var lg = f.querySelectorAll("fieldset legend");
+      if (lg[0]) lg[0].innerHTML = '<span class="n">1</span>' + (on ? "Where you are" : "Your organisation");
+      if (lg[1]) lg[1].innerHTML = '<span class="n">2</span>' + (on ? "Your details" : "Contact person");
+      if (lg[2]) lg[2].innerHTML = '<span class="n">3</span>' + (on ? "Anything else" : "Delivery preferences");
+      var el = document.querySelector('label[for="f_email"]'); if (el) el.innerHTML = (on ? "Email" : "Work email") + ' <span class="req">*</span>';
+      var nt = document.getElementById("f_notes"); if (nt) nt.placeholder = on ? "Preferred batch date, questions…" : "Locations, languages, number of participants, preferred dates…";
+      var nb = document.getElementById("personNote"); if (nb) nb.hidden = !on;
+    };
     var drawC = function () {
       var c = Cart.read();
       if (!c.length) {
@@ -258,6 +282,7 @@
         return;
       }
       if (formWrap) formWrap.classList.remove("is-empty");
+      setPerson(c.every(function (l) { var x = byId[l.id]; return x && x.aud === "individual"; }));
       var sub = 0, quotes = 0, txt = [];
       lines.innerHTML = c.map(function (l) {
         var p0 = byId[l.id], q = planPrice(p0, l.plan, l.qty), p = Object.assign({}, p0, { price: q.price, unit: q.unit, quoteLabel: q.quoteLabel || p0.quoteLabel }), amt = p.price == null ? null : p.price * l.qty;
@@ -502,7 +527,7 @@
   function collect(form) {
     var data = {}, labels = {};
     $$("[name]", form).forEach(function (el) {
-      var n = el.name; if (n === "_gotcha") return;
+      var n = el.name; if (n === "_gotcha" || el.disabled) return;
       if ((el.type === "checkbox" || el.type === "radio") && !el.checked) return;
       var v = String(el.value || "").trim(); if (!v) return;
       if (el.type === "checkbox" && el.getAttribute("data-multi") !== null) { data[n] = data[n] ? data[n] + ", " + v : v; }

@@ -107,35 +107,45 @@ window.WE_CATALOG = [
     desc: "For organisations: buy a seat for each employee. WE enrols every employee, each gets a personal certificate, and WE shares a completion list with HR.",
     includes: ["Video lessons + case studies", "End-of-course assessment", "Personal completion certificate for each employee", "Completion list for HR", "Bulk: 10–99 seats ₹399 · 100–499 ₹299 · 500+ ₹199 per seat (over 50 seats: send a group enquiry)"] },
 
-  { id: "el-managers", img: "img/st-presentation.jpg", cat: "elearning", icon: "<i class=wi-brief aria-hidden=true></i>", name: "PoSH for Managers & Supervisors", more: "industries.html",
+  { id: "el-managers", aud: "individual", img: "img/st-presentation.jpg", cat: "elearning", icon: "<i class=wi-brief aria-hidden=true></i>", name: "PoSH for Managers & Supervisors", more: "industries.html",
     price: 999, unit: "per learner", level: "Managers · 90 min",
     desc: "How managers prevent, spot and respond to inappropriate conduct in their teams.",
     includes: ["Duties of managers", "Handling disclosures", "Certificate"] },
 
-  { id: "el-ic-cert", img: "img/st-meeting.jpg", cat: "elearning", icon: "<i class=wi-scale aria-hidden=true></i>", name: "IC Member Certification Course", more: "ic-member-training.html",
+  { id: "el-ic-cert", aud: "individual", img: "img/st-meeting.jpg", cat: "elearning", icon: "<i class=wi-scale aria-hidden=true></i>", name: "IC Member Certification Course", more: "ic-member-training.html",
     price: 2499, unit: "per learner", badge: "Recommended", level: "IC members · 4 hrs",
     desc: "In-depth course for Internal Committee members on the full inquiry process.",
     includes: ["Law, rules and timelines", "Inquiry procedure", "Assessment + certificate"] },
 
-  { id: "el-inquiry-report", img: "img/st-laptop-video.jpg", cat: "elearning", icon: "<i class=wi-pen aria-hidden=true></i>", name: "Inquiry & Report Writing", more: "ic-member-training.html",
+  { id: "el-inquiry-report", aud: "individual", img: "img/st-laptop-video.jpg", cat: "elearning", icon: "<i class=wi-pen aria-hidden=true></i>", name: "Inquiry & Report Writing", more: "ic-member-training.html",
     price: 2999, unit: "per learner", level: "IC / HR · 3 hrs",
     desc: "Conduct fair hearings, record evidence and write sound inquiry reports.",
     includes: ["Hearing management", "Evidence and documentation", "Report templates"] },
 
-  { id: "el-external-member", img: "img/st-handshake.jpg", cat: "elearning", icon: "<i class=wi-shield aria-hidden=true></i>", name: "External Member Masterclass", more: "external-ic-member.html",
+  { id: "el-ic-1hr", aud: "individual", soon: true, img: "img/st-meeting.jpg", cat: "elearning", icon: "<i class=wi-users aria-hidden=true></i>", name: "IC Member Essentials – 1-hour online course",
+    price: 999, unit: "per learner · recorded", badge: "Coming soon", level: "Individuals · 1 hr",
+    desc: "A short recorded course for anyone who is, or will be, an Internal Committee member: your role, the law and what to do when a complaint comes in.",
+    includes: ["Recorded lessons – learn at your own pace", "Role and duties of an IC member", "Certificate after the online assessment"] },
+
+  { id: "el-inquiry-1hr", aud: "individual", soon: true, img: "img/st-laptop-video.jpg", cat: "elearning", icon: "<i class=wi-pen aria-hidden=true></i>", name: "How a PoSH Inquiry is Handled – 1-hour online course",
+    price: 999, unit: "per learner · recorded", badge: "Coming soon", level: "Individuals · 1 hr",
+    desc: "Understand, step by step, how a complaint is received and how the inquiry is run, from the first meeting to the final report.",
+    includes: ["Recorded lessons – learn at your own pace", "Complaint to report: each step explained", "Certificate after the online assessment"] },
+
+  { id: "el-external-member", aud: "individual", img: "img/st-handshake.jpg", cat: "elearning", icon: "<i class=wi-shield aria-hidden=true></i>", name: "External Member Masterclass", more: "external-ic-member.html",
     price: 4999, unit: "per learner", level: "Professionals · 5 hrs",
     desc: "For lawyers, social workers and HR professionals preparing to serve as External Members.",
     includes: ["Role and independence", "Complex case studies", "Certificate"] },
 
   /* ---------- PoSH TRAIN-THE-TRAINER (TTT) — fees are suggestions: edit freely ---------- */
-  { id: "ttt-online", img: "img/st-video-laptop.jpg", cat: "elearning", icon: "<i class=wi-laptop aria-hidden=true></i>", name: "PoSH Train-the-Trainer — Self-paced Online", more: "train-the-trainer.html",
+  { id: "ttt-online", aud: "individual", img: "img/st-video-laptop.jpg", cat: "elearning", icon: "<i class=wi-laptop aria-hidden=true></i>", name: "PoSH Train-the-Trainer — Self-paced Online", more: "train-the-trainer.html",
     price: 2999, unit: "per learner · 30-day access", badge: "New", level: "Self-paced · approx. 6 hrs",
     desc: "Computer-based TTT programme to become a PoSH awareness trainer, at your own pace.",
     includes: ["Approx. 6 hours of self-paced video lessons, 30-day access", "Law, rules and case studies in depth", "Facilitation skills and session design", "Ready-to-use trainer deck and handouts", "Online assessment + TTT certificate", "Best for busy HR and L&D professionals"] },
 
-  { id: "ttt-live", img: "img/st-speaker.jpg", cat: "elearning", icon: "<i class=wi-mic aria-hidden=true></i>", name: "PoSH Train-the-Trainer — Virtual (Live Online)", more: "train-the-trainer.html", pickDate: true,
+  { id: "ttt-live", aud: "individual", img: "img/st-speaker.jpg", cat: "elearning", icon: "<i class=wi-mic aria-hidden=true></i>", name: "PoSH Train-the-Trainer — Virtual (Live Online)", more: "train-the-trainer.html", pickDate: true,
     price: 4999, unit: "per participant · 2 live sessions × 3 hrs", badge: "Most popular", level: "Live virtual batch · 2 sessions",
-    desc: "Instructor-led TTT on Zoom/Google Meet with practice delivery and personal feedback. Choose a start date that suits you.",
+    desc: "Instructor-led TTT on Zoom/Google Meet with practice delivery and personal feedback. A new batch starts twice every month – choose a date that suits you.",
     includes: ["2 live sessions of 3 hours with an expert trainer", "Practice teach-back with feedback", "Trainer deck, handouts and activity kit", "Assessment + TTT certificate", "Small batches for real interaction", "Group, bulk & corporate discounts – ask us"] },
 
   { id: "ttt-inperson", img: "img/st-training-room.jpg", cat: "training", icon: "<i class=wi-users aria-hidden=true></i>", name: "PoSH Train-the-Trainer — In-person", more: "train-the-trainer.html", pickDate: true,

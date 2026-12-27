@@ -466,7 +466,8 @@
     var couponBox = function () {
       var c = st.coupon; if (!c || !c.code) return "";
       var till = c.expires_at ? new Date(c.expires_at).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" }) : "";
-      return '<div class="gift-box"><div class="gift-ico"><i class=wi-gift aria-hidden=true></i></div><div><b>Your personal discount code</b><div class="gift-code">' + esc(c.code) + '</div><p>' + esc(c.percent) + '% off WE certified PoSH courses' + (till ? ', valid till ' + esc(till) : '') + '. Use it at checkout with the same email address.</p><a class="btn sm" href="elearning.html#paid">See certified courses →</a></div></div>';
+      return '<div class="gift-box"><div class="gift-ico"><i class=wi-gift aria-hidden=true></i></div><div><b>Your personal discount code</b><div class="gift-code">' + esc(c.code) + '</div><p>' + esc(c.percent) + '% off WE certified PoSH courses' + (till ? ', valid till ' + esc(till) : '') + '. Use it at checkout with the same email address.</p><a class="btn sm" href="elearning.html#paid">See certified courses →</a></div></div>' +
+        '<div class="gift-box ttt-offer"><div class="gift-ico"><i class=wi-mic aria-hidden=true></i></div><div><b>Next step: become a PoSH trainer</b><p>PoSH Train-the-Trainer (live online) – ₹4,999. A new batch starts twice every month. Your code above takes ' + esc(c.percent) + '% off.</p><a class="btn sm" href="train-the-trainer.html">See PoSH Train-the-Trainer →</a></div></div>';
     };
     var completed = function () {
       view = null;
