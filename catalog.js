@@ -107,6 +107,11 @@ window.WE_CATALOG = [
     desc: "For organisations: buy a seat for each employee. WE enrols every employee, each gets a personal certificate, and WE shares a completion list with HR.",
     includes: ["Video lessons + case studies", "End-of-course assessment", "Personal completion certificate for each employee", "Completion list for HR", "Bulk: 10–99 seats ₹399 · 100–499 ₹299 · 500+ ₹199 per seat (over 50 seats: send a group enquiry)"] },
 
+  { id: "compliance-suite", soon: true, img: "img/st-open-office.jpg", cat: "elearning", icon: "<i class=wi-shield aria-hidden=true></i>", name: "WE Compliance Suite – yearly e-learning for every employee",
+    price: 1499, unit: "per employee / year", badge: "Coming soon", level: "Organisations · 100+ employees: ₹999 · 500+: ₹699 · 1000+: ₹499",
+    desc: "One yearly subscription for your whole workforce: PoSH plus new courses on data protection (DPDP), Code of Conduct and Whistleblower policy, with HR tracking and certificates in your client portal.",
+    includes: ["Every employee enrolled from your client portal", "Progress, certificates and a downloadable training register for HR", "PoSH course now; DPDP, Code of Conduct and Whistleblower as each one launches"] },
+
   { id: "el-managers", aud: "individual", img: "img/st-presentation.jpg", cat: "elearning", icon: "<i class=wi-brief aria-hidden=true></i>", name: "PoSH for Managers & Supervisors", more: "industries.html",
     price: 999, unit: "per learner", level: "Managers · 90 min",
     desc: "How managers prevent, spot and respond to inappropriate conduct in their teams.",
