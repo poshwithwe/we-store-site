@@ -466,8 +466,8 @@
     if (!preview && (store.sget("we_jan_hide") || document.body.hasAttribute("data-no-countdown"))) return;
     var bar = document.createElement("div"); bar.className = "wx-offer"; bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "January offer for companies");
     bar.innerHTML = '<div class="wx-in"><span class="of-tag">JANUARY OFFER</span>' +
-      '<span class="of-msg"><span class="of-long">Companies: pay less for complete PoSH compliance — special January price · <b>1–31 Jan only</b></span>' +
-      '<span class="of-short">Companies: special January price on PoSH</span></span>' +
+      '<span class="of-msg"><span class="of-long">Companies: <b>save lakhs</b> on complete PoSH compliance — special January price · <b>1–31 Jan only</b></span>' +
+      '<span class="of-short">Companies: <b>save lakhs</b> on PoSH this January</span></span>' +
       '<a class="of-b" href="/corporate-enquiry.html?offer=january"><span class="of-long">Contact us for your price →</span><span class="of-short">Get price →</span></a>' +
       '<button class="of-x" type="button" aria-label="Hide offer">×</button></div>';
     document.body.insertBefore(bar, document.body.firstChild);
