@@ -458,6 +458,23 @@
     });
   })();
 
+  /* ---------- January company offer bar (shows 1–31 Jan 2027 IST; ?offer=preview to see it early) ---------- */
+  (function () {
+    var t = Date.now(), from = Date.UTC(2026, 11, 31, 18, 30), to = Date.UTC(2027, 0, 31, 18, 30); // IST 1 Jan 00:00 → 1 Feb 00:00
+    var preview = /[?&]offer=preview\b/.test(location.search);
+    if (!preview && (t < from || t >= to)) return;
+    if (!preview && (store.sget("we_jan_hide") || document.body.hasAttribute("data-no-countdown"))) return;
+    var bar = document.createElement("div"); bar.className = "wx-offer"; bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "January offer for companies");
+    bar.innerHTML = '<div class="wx-in"><span class="of-tag">JANUARY OFFER</span>' +
+      '<span class="of-msg"><span class="of-long">Companies: pay less for complete PoSH compliance — special January price · <b>1–31 Jan only</b></span>' +
+      '<span class="of-short">Companies: special January price on PoSH</span></span>' +
+      '<a class="of-b" href="/corporate-enquiry.html?offer=january"><span class="of-long">Contact us for your price →</span><span class="of-short">Get price →</span></a>' +
+      '<button class="of-x" type="button" aria-label="Hide offer">×</button></div>';
+    document.body.insertBefore(bar, document.body.firstChild);
+    $(".of-b", bar).addEventListener("click", function () { if (window.WE_TRACK) window.WE_TRACK("jan-offer-click"); });
+    $(".of-x", bar).addEventListener("click", function () { bar.remove(); store.sset("we_jan_hide", "1"); });
+  })();
+
   /* ---------- consultation pop-up (form) ---------- */
   // 12 Dec: the pop-up opens on the corporate e-learning demo card; "book a free consultation" switches to the form.
   // 17 Dec: the pop-up opens on a running year-end countdown; "Book a free consultation" switches to the form.

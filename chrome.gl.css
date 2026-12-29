@@ -751,3 +751,14 @@ a.svc-card{display:block;color:inherit;text-decoration:none}a.svc-card:hover h3,
 .port-fig{margin:18px 0}.port-fig img{width:100%;height:auto;border-radius:16px;display:block}
 .port-card{background:#fff;border:1px solid #d9e6f2;border-radius:18px;padding:22px 24px;margin:0 0 18px;scroll-margin-top:90px}.port-card h2{margin-top:0}
 .port-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}.port-gal{margin:0;background:#fff;border:1px solid #d9e6f2;border-radius:16px;overflow:hidden;scroll-margin-top:90px}.port-gal img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}.port-gal figcaption{padding:12px 14px;font-size:15px;color:#173b59}
+
+/* 2026-12-29: January company offer bar (above the countdown bar) */
+.wx-offer{background:linear-gradient(90deg,#c4e2fb,#eaf5ff 50%,#c4e2fb);color:#0e263a;font:500 14px/1.35 Inter,Arial,sans-serif;border-bottom:1px solid #0e263a1f}
+.wx-offer .wx-in{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:8px 44px 8px 20px;position:relative;max-width:1240px;margin:0 auto;text-align:center}
+.wx-offer .of-tag{background:#0e263a;color:#fff;font-weight:800;font-size:12px;letter-spacing:.06em;padding:3px 9px;border-radius:6px}
+.wx-offer .of-short{display:none}
+.wx-offer b{font-weight:700}
+.wx-offer .of-b{background:#0e263a;color:#fff;font-weight:700;text-decoration:none;padding:7px 16px;border-radius:999px;white-space:nowrap}
+.wx-offer .of-b:hover,.wx-offer .of-b:focus-visible{background:#173b59;outline:2px solid #326d9d;outline-offset:2px}
+.wx-offer .of-x{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;color:#0e263a;font-size:22px;line-height:1;cursor:pointer;width:36px;height:36px}
+@media(max-width:700px){.wx-offer .of-tag{display:none}.wx-offer .of-long{display:none}.wx-offer .of-short{display:inline}.wx-offer{font-size:13px}.wx-offer .wx-in{gap:8px;padding:6px 40px 6px 12px;flex-wrap:nowrap}.wx-offer .of-b{padding:6px 12px}}
