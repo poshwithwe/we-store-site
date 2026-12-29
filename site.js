@@ -458,15 +458,15 @@
     });
   })();
 
-  /* ---------- January company offer bar (shows 1–31 Jan 2027 IST; ?offer=preview to see it early) ---------- */
+  /* ---------- January company offer bar (shows 29 Dec 2026 – 31 Jan 2027 IST; ?offer=preview to see it early) ---------- */
   (function () {
-    var t = Date.now(), from = Date.UTC(2026, 11, 31, 18, 30), to = Date.UTC(2027, 0, 31, 18, 30); // IST 1 Jan 00:00 → 1 Feb 00:00
+    var t = Date.now(), from = Date.UTC(2026, 11, 28, 18, 30), to = Date.UTC(2027, 0, 31, 18, 30); // IST 1 Jan 00:00 → 1 Feb 00:00
     var preview = /[?&]offer=preview\b/.test(location.search);
     if (!preview && (t < from || t >= to)) return;
     if (!preview && (store.sget("we_jan_hide") || document.body.hasAttribute("data-no-countdown"))) return;
     var bar = document.createElement("div"); bar.className = "wx-offer"; bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "January offer for companies");
     bar.innerHTML = '<div class="wx-in"><span class="of-tag">JANUARY OFFER</span>' +
-      '<span class="of-msg"><span class="of-long">Companies: <b>save lakhs</b> on complete PoSH compliance — special January price · <b>1–31 Jan only</b></span>' +
+      '<span class="of-msg"><span class="of-long">Companies: <b>save lakhs</b> on complete PoSH compliance — special January price · <b>till 31 Jan only</b></span>' +
       '<span class="of-short">Companies: <b>save lakhs</b> on PoSH this January</span></span>' +
       '<a class="of-b" href="/corporate-enquiry.html?offer=january"><span class="of-long">Contact us for your price →</span><span class="of-short">Get price →</span></a>' +
       '<button class="of-x" type="button" aria-label="Hide offer">×</button></div>';
