@@ -696,25 +696,29 @@
   (function () {
     var preview = /[?&]ttt=preview\b/.test(location.search);
     if (!preview && Date.now() >= Date.UTC(2027, 0, 8, 9, 30)) return;          // 8 Jan 2027 15:00 IST
-    if (!preview && (store.sget("we_ttt_seen") || document.body.hasAttribute("data-no-popup") || $("#lms") || $("#cert") || $("#student") || $("#questions") || /checkout/.test(location.pathname))) return;
+    if (!preview && (store.sget("we_ttt_done") || +(store.sget("we_ttt_n") || 0) >= 4 || document.body.hasAttribute("data-no-popup") || $("#lms") || $("#cert") || $("#student") || $("#questions") || /checkout/.test(location.pathname))) return;
     var wa = "https://wa.me/918146405471?text=" + encodeURIComponent("Hello WE, I have paid for the live PoSH Train-the-Trainer (8 & 9 Jan, 3–6 pm). Please share the form to book my seat.");
     var el = document.createElement("div"); el.id = "wxTtt"; el.className = "wx-ttt-ov"; el.hidden = true;
     el.innerHTML = '<div class="wx-ttt" role="dialog" aria-modal="true" aria-labelledby="wxTttT"><button class="wx-close" type="button" aria-label="Close">×</button>' +
-      '<span class="tt-tag">LIVE · NEW BATCH</span><h2 id="wxTttT">PoSH Train-the-Trainer certification</h2>' +
-      '<p class="tt-when"><b>8 &amp; 9 January 2027</b> · 3:00–6:00 pm IST · live online</p>' +
+      '<div class="tt-head"><span class="tt-tag">🔴 LIVE · NEW BATCH</span><h2 id="wxTttT">PoSH Train-the-Trainer certification</h2>' +
+      '<div class="tt-chips"><span>📅 8 &amp; 9 Jan 2027</span><span>⏰ 3–6 pm IST</span><span>💻 Live online</span><span>⏳ 6 hours</span></div></div><div class="tt-body">' +
       '<ul class="tt-list"><li>6 hours in total: 2 live sessions of 3 hours</li><li>Practice teach-back with feedback</li><li>Trainer deck, handouts and activity kit</li><li>Assessment + WE Train-the-Trainer certificate</li></ul>' +
-      '<p class="tt-price"><b>₹4,999</b> per participant</p>' +
+      '<p class="tt-price"><b>₹4,999</b> <span>per participant</span></p>' +
       '<p class="tt-disc">🎁 <b>Finished a free WE course?</b> Use your personal 20% discount code (in your student area) when you pay.</p>' +
       '<ol class="tt-steps"><li>Pay online.</li><li>After payment, call or WhatsApp <b>+91 81464 05471</b> to fill the form and book your seat.</li></ol>' +
-      '<div class="tt-btns"><a class="btn" href="/train-the-trainer.html#enrol" data-tt="pay">Pay &amp; enrol</a><a class="btn ghost" href="' + wa + '" target="_blank" rel="noopener" data-tt="wa">WhatsApp 81464 05471</a><a class="btn ghost" href="tel:+918146405471" data-tt="call">Call</a></div></div>';
+      '<div class="tt-btns"><a class="btn" href="/train-the-trainer.html#enrol" data-tt="pay">Pay &amp; enrol</a><a class="btn ghost" href="' + wa + '" target="_blank" rel="noopener" data-tt="wa">WhatsApp 81464 05471</a><a class="btn ghost" href="tel:+918146405471" data-tt="call">Call</a></div></div></div>';
     document.body.appendChild(el);
-    var shut = function () { el.hidden = true; store.sset("we_ttt_seen", "1"); };
-    el.addEventListener("click", function (e) { if (e.target === el || e.target.closest(".wx-close")) shut(); var t = e.target.closest("[data-tt]"); if (t) { if (window.WE_TRACK) window.WE_TRACK("ttt-pop-" + t.getAttribute("data-tt")); store.sset("we_ttt_seen", "1"); } });
+    var timer = null;
+    var show = function () {
+      var n = +(store.sget("we_ttt_n") || 0); if (!preview && (n >= 4 || store.sget("we_ttt_done"))) return;
+      var p = document.getElementById("wxPopup"); if (!preview && p && !p.hidden) { timer = setTimeout(show, 20000); return; } // the other pop-up is open
+      var a = document.activeElement; if (!preview && a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) { timer = setTimeout(show, 15000); return; } // don't interrupt typing
+      store.sset("we_ttt_n", String(n + 1)); el.hidden = false; if (window.WE_TRACK) window.WE_TRACK("ttt-pop-shown"); var c = $(".wx-close", el); c && c.focus({ preventScroll: true });
+    };
+    var shut = function () { el.hidden = true; clearTimeout(timer); if (+(store.sget("we_ttt_n") || 0) < 4 && !store.sget("we_ttt_done")) timer = setTimeout(show, 60000); }; // up to 4 times per visit, 1 minute after each close
+    el.addEventListener("click", function (e) { if (e.target === el || e.target.closest(".wx-close")) shut(); var t = e.target.closest("[data-tt]"); if (t) { if (window.WE_TRACK) window.WE_TRACK("ttt-pop-" + t.getAttribute("data-tt")); store.sset("we_ttt_done", "1"); } });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !el.hidden) shut(); });
-    setTimeout(function () {
-      var p = document.getElementById("wxPopup"); if (!preview && p && !p.hidden && p.offsetParent !== null) return; // the other pop-up is already open
-      el.hidden = false; if (window.WE_TRACK) window.WE_TRACK("ttt-pop-shown"); var c = $(".wx-close", el); c && c.focus({ preventScroll: true });
-    }, preview ? 300 : 6000);
+    timer = setTimeout(show, preview ? 300 : 6000);
   })();
 
   /* booking links from config */
