@@ -787,3 +787,19 @@ a.svc-card{display:block;color:inherit;text-decoration:none}a.svc-card:hover h3,
 .wx-ttt .tt-btns a.btn[data-tt=call]{background:#fff4d6!important;color:#5a3a00!important;border:1px solid #f0b400!important;box-shadow:none!important}
 .wx-ttt .tt-btns a.btn::before,.wx-ttt .tt-btns a.btn::after{display:none!important}
 @media(max-width:420px){.wx-ttt .tt-head{padding:18px 16px 14px}.wx-ttt .tt-body{padding:14px 16px 16px}.wx-ttt h2{font-size:20px}}
+
+/* 2026-12-30: TTT pop-up – highlight 20% OFF and Book your seat */
+.wx-ttt .tt-head{position:relative}
+.wx-ttt .tt-off{position:absolute;right:56px;top:14px;width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff07a,#ffc400 60%,#f59e00);color:#5a1a00;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-12deg);box-shadow:0 6px 18px rgba(0,0,0,.25);border:3px dashed #fff;animation:ttPulse 1.6s ease-in-out infinite}
+.wx-ttt .tt-off b{font-size:26px;line-height:1;font-weight:900}.wx-ttt .tt-off small{font-size:12px;font-weight:800;letter-spacing:.05em}
+.wx-ttt h2{margin-right:120px}
+.wx-ttt .tt-disc{display:flex;gap:10px;align-items:center;font-size:13.5px}
+.wx-ttt .tt-big{flex:0 0 auto;background:#b0186a;color:#fff;font-weight:900;font-size:18px;padding:6px 10px;border-radius:10px;white-space:nowrap}
+.wx-ttt .tt-book{display:block;text-align:center;margin:12px 0 4px;padding:15px 12px;border-radius:14px;font-weight:900;font-size:18px;letter-spacing:.02em;color:#fff;text-decoration:none;background:linear-gradient(120deg,#e0115f,#7b2cbf 55%,#1d5fa8);box-shadow:0 10px 26px rgba(176,24,106,.45);animation:ttPulse 1.6s ease-in-out infinite}
+.wx-ttt .tt-book:hover,.wx-ttt .tt-book:focus-visible{filter:brightness(1.08);outline:3px solid #ffd23f;outline-offset:2px}
+.wx-ttt .tt-seats{text-align:center;margin:0 0 6px;font-size:12.5px;color:#b0186a;font-weight:700}
+@keyframes ttPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.wx-ttt .tt-off{animation-name:ttPulseR}@keyframes ttPulseR{0%,100%{transform:rotate(-12deg) scale(1)}50%{transform:rotate(-12deg) scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.wx-ttt .tt-book,.wx-ttt .tt-off{animation:none}}
+@media(max-width:420px){.wx-ttt .tt-off{width:64px;height:64px;right:52px;top:12px}.wx-ttt .tt-off b{font-size:21px}.wx-ttt h2{margin-right:92px}.wx-ttt .tt-book{font-size:16px}.wx-ttt .tt-disc{flex-direction:column;align-items:flex-start}}
+.wx-ttt .wx-close{z-index:5}

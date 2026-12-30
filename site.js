@@ -700,13 +700,14 @@
     var wa = "https://wa.me/918146405471?text=" + encodeURIComponent("Hello WE, I have paid for the live PoSH Train-the-Trainer (8 & 9 Jan, 3–6 pm). Please share the form to book my seat.");
     var el = document.createElement("div"); el.id = "wxTtt"; el.className = "wx-ttt-ov"; el.hidden = true;
     el.innerHTML = '<div class="wx-ttt" role="dialog" aria-modal="true" aria-labelledby="wxTttT"><button class="wx-close" type="button" aria-label="Close">×</button>' +
-      '<div class="tt-head"><span class="tt-tag">🔴 LIVE · NEW BATCH</span><h2 id="wxTttT">PoSH Train-the-Trainer certification</h2>' +
+      '<div class="tt-head"><div class="tt-off" aria-hidden="true"><b>20%</b><small>OFF*</small></div><span class="tt-tag">🔴 LIVE · NEW BATCH</span><h2 id="wxTttT">PoSH Train-the-Trainer certification</h2>' +
       '<div class="tt-chips"><span>📅 8 &amp; 9 Jan 2027</span><span>⏰ 3–6 pm IST</span><span>💻 Live online</span><span>⏳ 6 hours</span></div></div><div class="tt-body">' +
       '<ul class="tt-list"><li>6 hours in total: 2 live sessions of 3 hours</li><li>Practice teach-back with feedback</li><li>Trainer deck, handouts and activity kit</li><li>Assessment + WE Train-the-Trainer certificate</li></ul>' +
       '<p class="tt-price"><b>₹4,999</b> <span>per participant</span></p>' +
-      '<p class="tt-disc">🎁 <b>Finished a free WE course?</b> Use your personal 20% discount code (in your student area) when you pay.</p>' +
-      '<ol class="tt-steps"><li>Pay online.</li><li>After payment, call or WhatsApp <b>+91 81464 05471</b> to fill the form and book your seat.</li></ol>' +
-      '<div class="tt-btns"><a class="btn" href="/train-the-trainer.html#enrol" data-tt="pay">Pay &amp; enrol</a><a class="btn ghost" href="' + wa + '" target="_blank" rel="noopener" data-tt="wa">WhatsApp 81464 05471</a><a class="btn ghost" href="tel:+918146405471" data-tt="call">Call</a></div></div></div>';
+      '<p class="tt-disc"><span class="tt-big">🎁 20% OFF</span> <span>*for everyone who finished a free WE course – use your personal code from your student area when you pay.</span></p>' +
+      '<a class="tt-book" href="/train-the-trainer.html#enrol" data-tt="book">🎟️ BOOK YOUR SEAT NOW →</a><p class="tt-seats">Small batches for real interaction – book early</p>' +
+      '<ol class="tt-steps"><li>Pay online.</li><li>After payment, call or WhatsApp <b>+91 81464 05471</b> to fill the form and confirm your seat.</li></ol>' +
+      '<div class="tt-btns"><a class="btn ghost" href="' + wa + '" target="_blank" rel="noopener" data-tt="wa">WhatsApp 81464 05471</a><a class="btn ghost" href="tel:+918146405471" data-tt="call">Call</a></div></div></div>';
     document.body.appendChild(el);
     var timer = null;
     var show = function () {
